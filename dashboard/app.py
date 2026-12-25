@@ -35,36 +35,22 @@ html, body, [class*="css"] {
 .hero-banner {
     background: linear-gradient(120deg, #0b1f3a 0%, #163a6b 55%, #1e4d8c 100%);
     border-radius: 14px;
-    padding: 1.3rem 1.7rem;
+    padding: 1.25rem 1.65rem;
     color: #ffffff;
-    margin-bottom: 0.95rem;
+    margin-bottom: 0.75rem;
     box-shadow: 0 8px 24px rgba(11, 31, 58, 0.14);
 }
 .hero-title {
-    font-size: 1.6rem;
+    font-size: 1.58rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     margin: 0 0 0.25rem 0;
     color: #ffffff;
 }
 .hero-subtitle {
-    font-size: 0.91rem;
+    font-size: 0.9rem;
     color: #cbd5e1;
-    margin: 0 0 0.8rem 0;
-}
-.badge-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-}
-.hero-badge {
-    background: rgba(255, 255, 255, 0.13);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    border-radius: 999px;
-    padding: 0.22rem 0.68rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #f8fafc;
+    margin: 0;
 }
 
 .verdict-card {
@@ -117,20 +103,13 @@ div[data-testid="stMetricValue"] {
     color: #0f172a !important;
 }
 
-button[data-baseweb="tab"] {
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 0.42rem 0.82rem;
-    margin-right: 0.3rem;
+/* Style top navigation pill buttons cleanly */
+div.stButton > button {
+    border-radius: 999px;
     font-weight: 600;
-    font-size: 0.82rem;
-    color: #334155;
-}
-button[data-baseweb="tab"][aria-selected="true"] {
-    background-color: #1e3a5f !important;
-    color: #ffffff !important;
-    border-color: #1e3a5f !important;
+    font-size: 0.81rem;
+    padding: 0.35rem 0.65rem;
+    transition: all 0.15s ease;
 }
 
 .section-card {
@@ -168,6 +147,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 PROC_DIR = ROOT / "data" / "processed"
 REPORTS_DIR = ROOT / "reports"
+SQL_DIR = ROOT / "sql"
 
 PALETTE = {
     "navy": "#1e3a5f",
@@ -289,7 +269,7 @@ all_exp = sorted(df["experiment_group"].unique().tolist())
 # Sidebar Controls & Downloadables (M5)
 # ---------------------------------------------------------------------------
 st.sidebar.markdown("## 🦉 Zippto Night Owl")
-st.sidebar.caption("Interactive Slice Filters — update every KPI, chart, and drill-down.")
+st.sidebar.caption("Interactive Slice Filters — update KPIs, charts, and drill-downs.")
 
 PRESET_OPTIONS = [
     "Post-Launch All Orders (Weeks 9–16)",
@@ -382,71 +362,71 @@ mask = (
 filtered = df[mask].copy()
 
 # ---------------------------------------------------------------------------
-# Hero Header + 3 Executive Verdict Cards
+# Hero Header + Interactive Clickable M1–M7 & Bonus Navigation Bar
 # ---------------------------------------------------------------------------
 st.markdown(
     """
 <div class="hero-banner">
   <div class="hero-title">🦉 Zippto Night Owl — Unit Economics & Experiment Intelligence</div>
-  <div class="hero-subtitle">Complete M1–M7 & Bonus Interactive Platform settling the CFO vs. Growth debate on midnight–4 AM grocery delivery.</div>
-  <div class="badge-row">
-    <span class="hero-badge">✅ M1 Data Quality</span>
-    <span class="hero-badge">✅ M2 Unit Economics</span>
-    <span class="hero-badge">✅ M3 12 Questions</span>
-    <span class="hero-badge">✅ M4 Experiment & Novelty</span>
-    <span class="hero-badge">✅ M5 Live Filters & Drill-Down</span>
-    <span class="hero-badge">✅ M6 1-Page CFO Memo</span>
-    <span class="hero-badge">✅ M7 AI Judgment</span>
-    <span class="hero-badge">🌟 Bonus Halo · Forecast · Chat</span>
-  </div>
+  <div class="hero-subtitle">Click any requirement button below (M1–M7 or Bonus) to jump straight to that analysis, SQL, chart, or simulator.</div>
 </div>
 """,
     unsafe_allow_html=True,
 )
 
-v1, v2, v3 = st.columns(3)
-with v1:
-    st.markdown(
-        """
-<div class="verdict-card verdict-red">
-  <div class="verdict-label">M2 · Unit Economics Reality</div>
-  <div class="verdict-value">Night loses ₹21.52 / order (-₹631.5k)</div>
-  <div class="verdict-desc">Vs +₹97.17 daytime CM/order. Fixed store costs (₹2,300/store-night) + ₹58 rider payouts outweigh lower night AOV (₹475 vs ₹575).</div>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-with v2:
-    st.markdown(
-        """
-<div class="verdict-card verdict-amber">
-  <div class="verdict-label">M4 · Free-Delivery Experiment</div>
-  <div class="verdict-value">Novelty Decay: +36.6% → -0.03%</div>
-  <div class="verdict-desc">Waiving the ₹25 fee burnt ₹24.60/order with zero conversion lift (p=0.38), zero daytime halo (p=0.28), and full decay by Week 8 (p=0.99).</div>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-with v3:
-    st.markdown(
-        """
-<div class="verdict-card verdict-green">
-  <div class="verdict-label">M6 · CFO Recommended Action</div>
-  <div class="verdict-value">End Fee Waiver · Keep Ben & Mum</div>
-  <div class="verdict-desc">At ₹25 fee, Bengaluru (+₹10.58) & Mumbai (+₹4.31) are profitable. Consolidate Gurugram & Hyderabad from 4 hubs → 2 (+₹663k swing).</div>
-</div>
-""",
-        unsafe_allow_html=True,
+NAV_ITEMS = [
+    ("Overview", "🏠 Overview"),
+    ("M1", "✅ M1 Data Quality"),
+    ("M2", "✅ M2 Unit Economics"),
+    ("M3", "✅ M3 12 Questions"),
+    ("M4", "✅ M4 Experiment"),
+    ("M5", "✅ M5 Drill-Down & Sim"),
+    ("M6", "✅ M6 CFO Memo"),
+    ("M7", "✅ M7 AI Judgment"),
+    ("Bonus", "🌟 Bonus: Halo · Forecast · Chat"),
+]
+
+if "active_section" not in st.session_state:
+    st.session_state["active_section"] = "Overview"
+
+
+def set_section(sec_key: str):
+    st.session_state["active_section"] = sec_key
+
+
+# Row 1 (5 buttons) + Row 2 (4 buttons) for crisp responsive layout
+row1_cols = st.columns(5)
+for idx, (sec_key, sec_label) in enumerate(NAV_ITEMS[:5]):
+    is_active = st.session_state["active_section"] == sec_key
+    row1_cols[idx].button(
+        sec_label,
+        key=f"nav_{sec_key}",
+        type="primary" if is_active else "secondary",
+        width="stretch",
+        on_click=set_section,
+        args=(sec_key,),
     )
 
-st.markdown("<div style='height: 0.55rem'></div>", unsafe_allow_html=True)
+row2_cols = st.columns(4)
+for idx, (sec_key, sec_label) in enumerate(NAV_ITEMS[5:]):
+    is_active = st.session_state["active_section"] == sec_key
+    row2_cols[idx].button(
+        sec_label,
+        key=f"nav_{sec_key}",
+        type="primary" if is_active else "secondary",
+        width="stretch",
+        on_click=set_section,
+        args=(sec_key,),
+    )
+
+st.markdown("<div style='height: 0.45rem'></div>", unsafe_allow_html=True)
 
 if filtered.empty:
     st.warning("No orders match your current sidebar filter selection. Widen your filters to restore metrics.")
     st.stop()
 
 # ---------------------------------------------------------------------------
-# Dynamic KPI Strip (M5)
+# Dynamic KPI Strip (Always visible, reflects sidebar filters)
 # ---------------------------------------------------------------------------
 n_orders = len(filtered)
 total_gmv = filtered["gmv"].sum()
@@ -470,22 +450,48 @@ c4.metric(
 c5.metric("Repeat Rate (≥2)", f"{repeat_rate:.2f}%", f"{int((cust_counts >= 2).sum()):,} / {len(cust_counts):,} users")
 c6.metric("On-Time %", f"{ontime_pct:.2f}%", f"Avg {filtered['delivered_minutes'].mean():.1f} min")
 
-st.markdown("<div style='height: 0.4rem'></div>", unsafe_allow_html=True)
+st.divider()
 
 # ---------------------------------------------------------------------------
-# Complete M1–M7 & Bonus Workspace Tabs
+# Reusable Section Renderers (triggered directly by M1–M7 & Bonus buttons!)
 # ---------------------------------------------------------------------------
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-    "📊 Overview · M1 & M3",
-    "💸 Unit Economics · M2 & M5",
-    "🧪 Experiment · M4",
-    "📄 CFO Memo & AI · M6 & M7",
-    "🔮 Bonus: Halo & Forecast",
-    "💬 Bonus: Ask the Data",
-])
+def render_overview():
+    v1, v2, v3 = st.columns(3)
+    with v1:
+        st.markdown(
+            """
+<div class="verdict-card verdict-red">
+  <div class="verdict-label">M2 · Unit Economics Reality</div>
+  <div class="verdict-value">Night loses ₹21.52 / order (-₹631.5k)</div>
+  <div class="verdict-desc">Vs +₹97.17 daytime CM/order. Fixed store costs (₹2,300/store-night) + ₹58 rider payouts outweigh lower night AOV (₹475 vs ₹575).</div>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+    with v2:
+        st.markdown(
+            """
+<div class="verdict-card verdict-amber">
+  <div class="verdict-label">M4 · Free-Delivery Experiment</div>
+  <div class="verdict-value">Novelty Decay: +36.6% → -0.03%</div>
+  <div class="verdict-desc">Waiving the ₹25 fee burnt ₹24.60/order with zero conversion lift (p=0.38), zero daytime halo (p=0.28), and full decay by Week 8 (p=0.99).</div>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+    with v3:
+        st.markdown(
+            """
+<div class="verdict-card verdict-green">
+  <div class="verdict-label">M6 · CFO Recommended Action</div>
+  <div class="verdict-value">End Fee Waiver · Keep Ben & Mum</div>
+  <div class="verdict-desc">At ₹25 fee, Bengaluru (+₹10.58) & Mumbai (+₹4.31) are profitable. Consolidate Gurugram & Hyderabad from 4 hubs → 2 (+₹663k swing).</div>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
 
-# === TAB 1: OVERVIEW, M1 DATA QUALITY & M3 12 QUESTIONS ===
-with tab1:
+    st.markdown("<div style='height: 0.65rem'></div>", unsafe_allow_html=True)
     col_l, col_r = st.columns([1.25, 1])
     with col_l:
         st.subheader("Weekly Trajectory (Filtered Slice)")
@@ -555,26 +561,15 @@ with tab1:
             hide_index=True,
         )
 
-    st.divider()
-    st.subheader("M3: The 12 Business Questions — Verified Answer Table & DuckDB SQL")
-    q_view_mode = st.radio("View Mode", ["Interactive Cards + SQL", "Compact Answer Table"], horizontal=True)
-    if q_view_mode == "Compact Answer Table":
-        q_full = q12.copy()
-        q_full["DuckDB SQL"] = q_full["Q"].map(Q_SQL)
-        st.dataframe(q_full, width="stretch", hide_index=True)
-    else:
-        q_search = st.text_input("Filter questions by keyword (e.g., GMV, refund, UTC, repeat, margin, lift):", "")
-        for _, r in q12.iterrows():
-            q_id = int(r["Q"])
-            q_txt = str(r["Question"])
-            ans_txt = str(r["Answer"])
-            if q_search.strip() and q_search.lower() not in q_txt.lower() and q_search.lower() not in ans_txt.lower():
-                continue
-            with st.expander(f"Q{q_id:02d}: {q_txt}  →  **{ans_txt}**"):
-                st.code(Q_SQL[q_id], language="sql")
 
-    st.divider()
+def render_m1():
     st.subheader("M1: Data Quality Audit & Cleaning Funnel (340,249 Raw → 316,981 Clean Delivered)")
+    m1_c1, m1_c2, m1_c3, m1_c4 = st.columns(4)
+    m1_c1.metric("Raw Rows", "340,249", "orders.csv")
+    m1_c2.metric("Duplicates Removed (Q10)", "3,702", "1,133 exact + 2,569 cross-system")
+    m1_c3.metric("UTC Rows Converted (Q11)", "102,224", "15,729 midnight-window flips")
+    m1_c4.metric("Clean Delivered (Q1)", "316,981", "10,005 -R refunds linked 1:1")
+
     dq_c1, dq_c2 = st.columns([1.15, 1])
     with dq_c1:
         st.dataframe(dq, width="stretch", hide_index=True)
@@ -595,11 +590,24 @@ with tab1:
         ]
         fig_fun = px.funnel(funnel_df, x="rows_after", y="Stage", color_discrete_sequence=[PALETTE["navy"]])
         fig_fun.update_layout(title="Record Cleaning Reconciliation Funnel")
-        st.plotly_chart(style_plotly(fig_fun, height=300), width="stretch")
+        st.plotly_chart(style_plotly(fig_fun, height=320), width="stretch")
 
-# === TAB 2: M2 UNIT ECONOMICS, M5 DRILL-DOWN & CFO SIMULATOR ===
-with tab2:
+    st.info(
+        "**Why UTC→IST & Parent Refund Linkage Matter:** "
+        "1) Converting `legacy_pos` UTC rows to IST (`+05:30`) rescues **8,904 Night-IST orders** disguised as Day UTC and removes **6,825 Day-IST orders** disguised as Night UTC (`15,729` orders affected across `00:00–04:00 IST`). "
+        "2) Refund rows (`-R`) are stamped `+6h` after their parent order, so linking via `parent_order_id` prevents losing all `1,357` night refunds."
+    )
+    sql_dq = SQL_DIR / "data_quality.sql"
+    if sql_dq.exists():
+        with st.expander("View Reproducible DuckDB SQL (sql/data_quality.sql)"):
+            st.code(sql_dq.read_text(encoding="utf-8"), language="sql")
+
+
+def render_m2():
     st.subheader("M2: Unit Economics Margin Build-Up (GMV → Net Revenue → Contribution Margin)")
+    st.markdown(
+        "**Are night orders margin-positive?** **No overall (`-₹21.52 / order` vs `+₹97.17` day)** — under `Control (₹25 fee)`, **Bengaluru (`+₹10.58`)** and **Mumbai (`+₹4.31`)** are positive, while Gurugram and Hyderabad drag the network negative."
+    )
     wf_col1, wf_col2 = st.columns([1.2, 1])
     with wf_col1:
         wf_mode = st.radio(
@@ -670,11 +678,143 @@ with tab2:
         )
         st.plotly_chart(style_plotly(fig_hm, height=380), width="stretch")
 
-    with st.expander("View Complete M2 Unit Economics Build-Up Table by Hour Band & City (Since Launch)"):
+    t_c1, t_c2 = st.columns(2)
+    with t_c1:
+        st.markdown("**Post-Launch Unit Economics by Hour Band**")
         st.dataframe(hb_official, width="stretch", hide_index=True)
+    with t_c2:
+        st.markdown("**Post-Launch Night Unit Economics by City (Blended)**")
         st.dataframe(city_official, width="stretch", hide_index=True)
 
-    st.divider()
+
+def render_m3():
+    st.subheader("M3: The 12 Business Questions — Verified Answer Table & DuckDB SQL")
+    q_view_mode = st.radio("View Mode", ["Interactive Cards + SQL", "Compact Answer Table"], horizontal=True)
+    if q_view_mode == "Compact Answer Table":
+        q_full = q12.copy()
+        q_full["DuckDB SQL"] = q_full["Q"].map(Q_SQL)
+        st.dataframe(q_full, width="stretch", hide_index=True)
+    else:
+        q_search = st.text_input("Filter questions by keyword (e.g., GMV, refund, UTC, repeat, margin, lift):", "")
+        for _, r in q12.iterrows():
+            q_id = int(r["Q"])
+            q_txt = str(r["Question"])
+            ans_txt = str(r["Answer"])
+            if q_search.strip() and q_search.lower() not in q_txt.lower() and q_search.lower() not in ans_txt.lower():
+                continue
+            with st.expander(f"Q{q_id:02d}: {q_txt}  →  **{ans_txt}**"):
+                st.code(Q_SQL[q_id], language="sql")
+
+
+def render_m4():
+    st.subheader("M4: Free-Delivery Experiment Readout (42,000 Assigned Users, 50/50 Split)")
+    e_c1, e_c2, e_c3, e_c4 = st.columns(4)
+    e_c1.metric("Randomization Split", "50.23% vs 49.77%", "SRM p = 0.339 (Pass)")
+    e_c2.metric("Pre-Launch AA Balance", "3.408 vs 3.414", "Orders/user p = 0.826")
+    e_c3.metric("Night Conversion Lift", "+0.35 pp", "21.53% vs 21.18% (p = 0.377)")
+    e_c4.metric("Night Orders / User Lift", "+14.85%", "0.7467 vs 0.6501 (p = 1.66e-10)")
+
+    exp_disp = exp_sum.copy()
+    exp_disp["Rel. Change"] = [
+        f"{r['Rel Lift %']:+.2f}%" if r["Control"] > 0 else f"Loss x{abs(r['Free Delivery'] / r['Control']):.1f}"
+        for _, r in exp_disp.iterrows()
+    ]
+    st.dataframe(
+        exp_disp[["Metric", "Control", "Free Delivery", "Abs Diff", "CI95 Low", "CI95 High", "Rel. Change", "Welch p-value", "MWU p-value"]].style.format({
+            "Control": "{:.4f}",
+            "Free Delivery": "{:.4f}",
+            "Abs Diff": "{:+.4f}",
+            "CI95 Low": "{:+.4f}",
+            "CI95 High": "{:+.4f}",
+            "Welch p-value": "{:.3e}",
+            "MWU p-value": "{:.3e}",
+        }),
+        width="stretch",
+        hide_index=True,
+    )
+
+    c_nov, c_city_exp = st.columns(2)
+    with c_nov:
+        st.subheader("Novelty Effect Decay (Weeks 1–8 Post-Launch)")
+        fig_nov = go.Figure()
+        fig_nov.add_trace(go.Scatter(x=exp_wk["post_week"], y=exp_wk["lift_ci_hi_pct"], mode="lines", line=dict(width=0), showlegend=False))
+        fig_nov.add_trace(
+            go.Scatter(
+                x=exp_wk["post_week"],
+                y=exp_wk["lift_ci_lo_pct"],
+                mode="lines",
+                line=dict(width=0),
+                fill="tonexty",
+                fillcolor="rgba(220, 38, 38, 0.14)",
+                name="95% Confidence Band",
+            )
+        )
+        fig_nov.add_trace(
+            go.Scatter(
+                x=exp_wk["post_week"],
+                y=exp_wk["lift_pct"],
+                mode="lines+markers+text",
+                text=[f"{v:+.1f}%" for v in exp_wk["lift_pct"]],
+                textposition="top center",
+                name="Weekly % Lift",
+                line=dict(color=PALETTE["crimson"], width=3),
+                marker=dict(size=8),
+            )
+        )
+        fig_nov.add_hline(y=0, line_dash="dash", line_color="#334155")
+        fig_nov.update_layout(xaxis_title="Post-Launch Week (Week 1 = Sep 28)", yaxis_title="Orders/User Lift vs Control (%)")
+        st.plotly_chart(style_plotly(fig_nov, height=380), width="stretch")
+
+    with c_city_exp:
+        st.subheader("City Heterogeneity Explorer (Night Only)")
+        exp_metric_pick = st.segmented_control(
+            "City Metric",
+            ["Night CM / Order (₹)", "Night Orders / User", "Night AOV (₹)"],
+            default="Night CM / Order (₹)",
+        )
+        night_all = df[df["since_launch"] & df["is_night"]]
+        if exp_metric_pick == "Night CM / Order (₹)":
+            ce_tbl = night_all.groupby(["city", "experiment_group"], as_index=False).agg(val=("contribution_margin", "mean"))
+            y_title = "Contribution Margin / Order (₹)"
+        elif exp_metric_pick == "Night AOV (₹)":
+            ce_tbl = night_all.groupby(["city", "experiment_group"], as_index=False).agg(val=("gmv", "mean"))
+            y_title = "Average Order Value (₹)"
+        else:
+            cust_city = pd.read_csv(RAW_DIR / "customers.csv")[["customer_id", "city"]]
+            u_counts = night_all.groupby("customer_id").size().rename("n").reset_index()
+            eu_c = exp.merge(cust_city, on="customer_id").merge(u_counts, on="customer_id", how="left").fillna({"n": 0})
+            ce_tbl = eu_c.groupby(["city", "experiment_group"], as_index=False).agg(val=("n", "mean"))
+            y_title = "Night Orders / Assigned User"
+
+        fig_ce = px.bar(
+            ce_tbl,
+            x="city",
+            y="val",
+            color="experiment_group",
+            barmode="group",
+            text_auto=".2f",
+            color_discrete_map={"control": PALETTE["cobalt"], "free_delivery": PALETTE["crimson"]},
+            labels={"val": y_title, "city": "City", "experiment_group": "Group"},
+        )
+        fig_ce.add_hline(y=0, line_color="#334155")
+        st.plotly_chart(style_plotly(fig_ce, height=345), width="stretch")
+
+    with st.expander("View Weekly Novelty Decay Statistics (Weeks 1–8)"):
+        st.dataframe(
+            exp_wk.style.format({
+                "control_rate": "{:.4f}",
+                "free_delivery_rate": "{:.4f}",
+                "lift_pct": "{:+.2f}%",
+                "lift_ci_lo_pct": "{:+.2f}%",
+                "lift_ci_hi_pct": "{:+.2f}%",
+                "p_value": "{:.3e}",
+            }),
+            width="stretch",
+            hide_index=True,
+        )
+
+
+def render_m5():
     st.subheader("M5: Store-Level Night Density vs. Break-Even Drill-Down")
     d_c1, d_c2 = st.columns([1.15, 1])
     with d_c1:
@@ -874,116 +1014,8 @@ with tab2:
         fig_be.update_layout(title="Night Store Density Break-Even Curve", xaxis_title="Orders per Store-Night", yaxis_title="CM / Order (₹)", showlegend=False)
         st.plotly_chart(style_plotly(fig_be, height=290), width="stretch")
 
-# === TAB 3: M4 EXPERIMENT & NOVELTY LAB ===
-with tab3:
-    st.subheader("M4: Free-Delivery Experiment Readout (42,000 Assigned Users, 50/50 Split)")
-    e_c1, e_c2, e_c3, e_c4 = st.columns(4)
-    e_c1.metric("Randomization Split", "50.23% vs 49.77%", "SRM p = 0.339 (Pass)")
-    e_c2.metric("Pre-Launch AA Balance", "3.408 vs 3.414", "Orders/user p = 0.826")
-    e_c3.metric("Night Conversion Lift", "+0.35 pp", "21.53% vs 21.18% (p = 0.377)")
-    e_c4.metric("Night Orders / User Lift", "+14.85%", "0.7467 vs 0.6501 (p = 1.66e-10)")
 
-    exp_disp = exp_sum.copy()
-    exp_disp["Rel. Change"] = [
-        f"{r['Rel Lift %']:+.2f}%" if r["Control"] > 0 else f"Loss x{abs(r['Free Delivery'] / r['Control']):.1f}"
-        for _, r in exp_disp.iterrows()
-    ]
-    st.dataframe(
-        exp_disp[["Metric", "Control", "Free Delivery", "Abs Diff", "CI95 Low", "CI95 High", "Rel. Change", "Welch p-value", "MWU p-value"]].style.format({
-            "Control": "{:.4f}",
-            "Free Delivery": "{:.4f}",
-            "Abs Diff": "{:+.4f}",
-            "CI95 Low": "{:+.4f}",
-            "CI95 High": "{:+.4f}",
-            "Welch p-value": "{:.3e}",
-            "MWU p-value": "{:.3e}",
-        }),
-        width="stretch",
-        hide_index=True,
-    )
-
-    c_nov, c_city_exp = st.columns(2)
-    with c_nov:
-        st.subheader("Novelty Effect Decay (Weeks 1–8 Post-Launch)")
-        fig_nov = go.Figure()
-        fig_nov.add_trace(go.Scatter(x=exp_wk["post_week"], y=exp_wk["lift_ci_hi_pct"], mode="lines", line=dict(width=0), showlegend=False))
-        fig_nov.add_trace(
-            go.Scatter(
-                x=exp_wk["post_week"],
-                y=exp_wk["lift_ci_lo_pct"],
-                mode="lines",
-                line=dict(width=0),
-                fill="tonexty",
-                fillcolor="rgba(220, 38, 38, 0.14)",
-                name="95% Confidence Band",
-            )
-        )
-        fig_nov.add_trace(
-            go.Scatter(
-                x=exp_wk["post_week"],
-                y=exp_wk["lift_pct"],
-                mode="lines+markers+text",
-                text=[f"{v:+.1f}%" for v in exp_wk["lift_pct"]],
-                textposition="top center",
-                name="Weekly % Lift",
-                line=dict(color=PALETTE["crimson"], width=3),
-                marker=dict(size=8),
-            )
-        )
-        fig_nov.add_hline(y=0, line_dash="dash", line_color="#334155")
-        fig_nov.update_layout(xaxis_title="Post-Launch Week (Week 1 = Sep 28)", yaxis_title="Orders/User Lift vs Control (%)")
-        st.plotly_chart(style_plotly(fig_nov, height=380), width="stretch")
-
-    with c_city_exp:
-        st.subheader("City Heterogeneity Explorer (Night Only)")
-        exp_metric_pick = st.segmented_control(
-            "City Metric",
-            ["Night CM / Order (₹)", "Night Orders / User", "Night AOV (₹)"],
-            default="Night CM / Order (₹)",
-        )
-        night_all = df[df["since_launch"] & df["is_night"]]
-        if exp_metric_pick == "Night CM / Order (₹)":
-            ce_tbl = night_all.groupby(["city", "experiment_group"], as_index=False).agg(val=("contribution_margin", "mean"))
-            y_title = "Contribution Margin / Order (₹)"
-        elif exp_metric_pick == "Night AOV (₹)":
-            ce_tbl = night_all.groupby(["city", "experiment_group"], as_index=False).agg(val=("gmv", "mean"))
-            y_title = "Average Order Value (₹)"
-        else:
-            cust_city = pd.read_csv(RAW_DIR / "customers.csv")[["customer_id", "city"]]
-            u_counts = night_all.groupby("customer_id").size().rename("n").reset_index()
-            eu_c = exp.merge(cust_city, on="customer_id").merge(u_counts, on="customer_id", how="left").fillna({"n": 0})
-            ce_tbl = eu_c.groupby(["city", "experiment_group"], as_index=False).agg(val=("n", "mean"))
-            y_title = "Night Orders / Assigned User"
-
-        fig_ce = px.bar(
-            ce_tbl,
-            x="city",
-            y="val",
-            color="experiment_group",
-            barmode="group",
-            text_auto=".2f",
-            color_discrete_map={"control": PALETTE["cobalt"], "free_delivery": PALETTE["crimson"]},
-            labels={"val": y_title, "city": "City", "experiment_group": "Group"},
-        )
-        fig_ce.add_hline(y=0, line_color="#334155")
-        st.plotly_chart(style_plotly(fig_ce, height=345), width="stretch")
-
-    with st.expander("View Weekly Novelty Decay Statistics (Weeks 1–8)"):
-        st.dataframe(
-            exp_wk.style.format({
-                "control_rate": "{:.4f}",
-                "free_delivery_rate": "{:.4f}",
-                "lift_pct": "{:+.2f}%",
-                "lift_ci_lo_pct": "{:+.2f}%",
-                "lift_ci_hi_pct": "{:+.2f}%",
-                "p_value": "{:.3e}",
-            }),
-            width="stretch",
-            hide_index=True,
-        )
-
-# === TAB 4: M6 CFO MEMO & M7 AI JUDGMENT ===
-with tab4:
+def render_m6():
     st.subheader("M6: CFO Decision Memorandum (1-Page Executive Brief)")
     st.markdown(
         """
@@ -1039,7 +1071,8 @@ with tab4:
         hide_index=True,
     )
 
-    st.divider()
+
+def render_m7():
     st.subheader("M7: AI Judgment — Where AI Helped, Verification & Where It Failed")
     j1, j2, j3 = st.columns(3)
     with j1:
@@ -1080,8 +1113,8 @@ with tab4:
             unsafe_allow_html=True,
         )
 
-# === TAB 5: BONUS HALO & 4-WEEK FORECAST ===
-with tab5:
+
+def render_bonus():
     st.subheader("Bonus 1: Do Night Users Order More During the Day? (Daytime Halo Check)")
     halo_c1, halo_c2 = st.columns([1.15, 1])
     with halo_c1:
@@ -1148,7 +1181,7 @@ with tab5:
         )
     )
     fig_fc.update_layout(xaxis_title="Date (IST)", yaxis_title="Daily Night Orders")
-    st.plotly_chart(style_plotly(fig_fc, height=370), width="stretch")
+    st.plotly_chart(style_plotly(fig_fc, height=350), width="stretch")
 
     fc_wk = (
         fc.groupby("forecast_week", sort=False, as_index=False)
@@ -1162,8 +1195,7 @@ with tab5:
         hide_index=True,
     )
 
-# === TAB 6: CONVERSATIONAL ASK-THE-DATA CHAT ===
-with tab6:
+    st.divider()
     st.subheader('Bonus 3: "Ask the Data" Chat (Live DuckDB SQL Engine)')
     st.caption("Ask questions in plain English — parsed into live DuckDB SQL with auto-generated Plotly visualizations.")
 
@@ -1318,7 +1350,7 @@ with tab6:
             picked_q = qp
 
     c_clr, _ = st.columns([1, 4])
-    if c_clr.button("Clear Chat History", width="stretch"):
+    if c_clr.button("Clear Chat History", key="btn_clear_chat", width="stretch"):
         st.session_state.chat_history = []
 
     typed_q = st.chat_input("Ask a question about Zippto Night Owl data...")
@@ -1343,3 +1375,29 @@ with tab6:
             st.dataframe(item["df"], width="stretch", hide_index=True)
             with st.expander("View Executed DuckDB SQL"):
                 st.code(item["sql"], language="sql")
+
+
+# ---------------------------------------------------------------------------
+# Render Active Section Based on Top Button Click
+# ---------------------------------------------------------------------------
+sec = st.session_state["active_section"]
+if sec == "Overview":
+    render_overview()
+    st.divider()
+    render_m3()
+elif sec == "M1":
+    render_m1()
+elif sec == "M2":
+    render_m2()
+elif sec == "M3":
+    render_m3()
+elif sec == "M4":
+    render_m4()
+elif sec == "M5":
+    render_m5()
+elif sec == "M6":
+    render_m6()
+elif sec == "M7":
+    render_m7()
+elif sec == "Bonus":
+    render_bonus()
