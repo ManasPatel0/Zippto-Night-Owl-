@@ -1,0 +1,8 @@
+issue,rows_affected,rows_before,rows_after,fix_applied
+Raw rows in orders.csv,340249,340249,340249,Baseline raw extract
+Mixed UTC timestamps (legacy_pos),102224,340249,340249,Parsed UTC (...Z) and converted to Asia/Kolkata (+05:30 IST)
+City spelling variants,102359,340249,340249,Normalized aliases/casing/whitespace to 4 canonical cities
+Duplicate order_id rows,3702,340249,336547,"Deduplicated on order_id (1,133 exact + 2,569 cross-system/city duplicates)"
+Test / QA orders (is_test=True),900,336547,335647,Removed C_TEST_QA records
+Negative refund rows (-R),10005,335647,325642,Linked via parent order_id so refund amount inherits parent IST timestamp & Night/Day bucket
+Cancelled orders excluded,8661,325642,316981,Filtered to status == DELIVERED
