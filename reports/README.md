@@ -1,20 +1,14 @@
 # Reports Directory (M6 & M7)
 
-Target final PDF deliverables (to be generated after the dataset analysis is verified):
+Generated PDF deliverables (reproducible via `python reports/generate_reports.py`):
 
-1. **`business_analysis.pdf`**
-   - Executive summary
-   - **M1:** Data quality audit & cleaning log (before/after counts)
-   - **M2:** Unit economics margin waterfall by city & hour band
-   - **M3:** The 12 business questions answer table + SQL queries
-   - **M4:** Experiment analysis (randomization check, lift, significance, CIs, novelty effect)
-   - **M7:** AI judgment (where AI helped, verification checks, and one concrete failure caught)
-   - **Bonus:** Daytime halo analysis, 4-week night demand forecast, and Q&A assistant summary
+1. **`cfo_memo.pdf`** (1 page — M6)
+   - Clear executive recommendation (end free-delivery waiver immediately; retain Night Owl at ₹25 delivery fee in Bengaluru & Mumbai; consolidate Gurugram & Hyderabad from 4 hubs to 2 or pause until >37 orders/store-night)
+   - 3 quantitative pieces of evidence + city-by-arm unit economics table + risks & actions
 
-2. **`cfo_memo.pdf`**
-   - Strict **1-page** executive decision memo (M6)
-   - Clear decision (Continue / Pause / Targeted City-Specific Rollout / Pricing Change)
-   - 3 core pieces of quantitative evidence
-   - Key risks, caveats, and recommended next actions
-
-> **Note:** Placeholder binary PDFs are intentionally not committed before data analysis so no invalid/empty PDFs exist in the repository.
+2. **`business_analysis.pdf`** (5 pages — Complete Report)
+   - Page 1: Embedded 1-page CFO Memo
+   - Page 2: M1 Data Quality Audit (`340,249` raw -> `316,981` cleaned delivered) & M2 Unit Economics by Hour Band & City
+   - Page 3: M3 Answer Table for all 12 Business Questions with reproducible DuckDB SQL
+   - Page 4: M4 Experiment Readout (SRM, AA balance, 95% CIs, Mann-Whitney robustness, Weeks 1–8 novelty decay)
+   - Page 5: Bonus Daytime Halo & 4-Week Night Demand Forecast + M7 AI Judgment
