@@ -13,4 +13,4 @@ ipykernel>=6.29.0
 openpyxl>=3.1.0
 xlsxwriter>=3.2.0
 reportlab>=4.1.0
-streamlit>=1.35.0
+streamlit>=1.50.0
