@@ -1,25 +1,21 @@
 # Dashboard Deliverables (M5)
 
-## Live Dashboard (`dashboard/app.py`)
+**Live Public URL (no login required):** [https://zippto-night-owl-manas.streamlit.app/](https://zippto-night-owl-manas.streamlit.app/)
 
-An interactive **Streamlit** application (`dashboard/app.py`) built directly on the cleaned dataset (`data/processed/orders_delivered_clean.parquet`) and verified M1–M4 outputs.
+An interactive executive **Streamlit** application (`dashboard/app.py`) built directly on `data/processed/orders_delivered_clean.parquet` and verified M1–M4 outputs.
 
-### Features Included (M5 + Bonus)
-- **KPI Strip:** Delivered Orders, Gross & Net GMV, AOV, Contribution Margin per Order (with store-night fixed cost allocation), Repeat Rate, and On-Time %
-- **Sidebar Filters:** Time Period (`Since Launch Weeks 9–16`, `All 16 Weeks`, `Pre-Launch`), Weeks, Cities, Night/Day Window, Granular Hour Bands, and Experiment Group
-- **Tabs & Drill-Down:**
-  1. **Overview & 12 Questions:** Weekly trend, city table, verified M3 12-question answer key, and M1 data quality audit waterfall
-  2. **Unit Economics & Drill-Down:** Per-order Margin Waterfall, Hour Band × City heatmap, and interactive **City → Store** drill-down vs break-even store density (`~37.1` orders/store-night)
-  3. **Experiment & Novelty Effect:** SRM/AA validation, 95% CIs, **Weeks 1–8 novelty decay chart**, and City × Experiment interaction
-  4. **Bonus — Daytime Halo & 4-Week Forecast:** DiD daytime spillover check and Holt-Winters 28-day night demand forecast
-  5. **Bonus — "Ask the Data" Chat:** Live DuckDB SQL query assistant over the cleaned dataset
+### Key Capabilities (M5 + Bonus)
+- **Executive Hero Banner & Decision Cards:** Instant summary of Night Unit Economics, Free-Delivery Novelty Decay, and CFO Action Plan
+- **Interactive Slice Presets & Sidebar Filters:** One-click presets + granular filters for Weeks, Cities, Night/Day Window, Hour Bands, and Experiment Group
+- **Download Center:** One-click downloads for `cfo_memo.pdf`, `business_analysis.pdf`, and `answers_12_questions.csv`
+- **5 Interactive Tabs:**
+  1. **Executive Overview & 12 Questions:** Weekly metric switcher (`Orders`, `Net GMV`, `Avg CM/Order`), City leaderboard with progress bars, searchable Q1–Q12 explorer with expandable DuckDB SQL, and M1 cleaning funnel
+  2. **Unit Economics & Policy Simulator:** Per-order Waterfall (single-slice or Control vs Free Delivery comparison), Hour Band × City multi-metric heatmap, Store-Level Density vs Break-Even (`37.0` orders/store-night) scatter & drill-down table, and interactive **CFO Policy & Break-Even Simulator** with scenario presets
+  3. **Experiment & Novelty Lab:** SRM/AA verification cards, confidence-banded Weeks 1–8 novelty decay chart, and city heterogeneity explorer
+  4. **Bonus — Daytime Halo & 4-Week Forecast:** Pre/Post DiD daytime spillover comparison and scoped Holt-Winters 28-day forecast
+  5. **Bonus — "Ask the Data" AI/SQL Chat:** Conversational `st.chat_message` assistant backed by live DuckDB SQL and auto-generated Plotly charts
 
 ### Run Locally
 ```bash
 streamlit run dashboard/app.py
 ```
-
-### Deploy Public No-Login Link (Streamlit Community Cloud)
-1. Go to [share.streamlit.io](https://share.streamlit.io/) and sign in with GitHub (`ManasPatel0`).
-2. Click **Create app** -> select repo `ManasPatel0/Zippto-Night-Owl-`, branch `main`, and main file path `dashboard/app.py`.
-3. Click **Deploy** (uses `requirements.txt` and reads files directly from the repo — opens in any incognito browser without login).
