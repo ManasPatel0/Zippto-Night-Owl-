@@ -27,61 +27,60 @@ html, body, [class*="css"] {
 }
 
 .block-container {
-    padding-top: 1.25rem;
+    padding-top: 1.15rem;
     padding-bottom: 2.5rem;
     max-width: 1420px;
 }
 
-/* Hero Banner */
 .hero-banner {
     background: linear-gradient(120deg, #0b1f3a 0%, #163a6b 55%, #1e4d8c 100%);
     border-radius: 14px;
-    padding: 1.35rem 1.75rem;
+    padding: 1.3rem 1.7rem;
     color: #ffffff;
-    margin-bottom: 1rem;
+    margin-bottom: 0.95rem;
     box-shadow: 0 8px 24px rgba(11, 31, 58, 0.14);
 }
 .hero-title {
-    font-size: 1.65rem;
+    font-size: 1.6rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     margin: 0 0 0.25rem 0;
     color: #ffffff;
 }
 .hero-subtitle {
-    font-size: 0.92rem;
+    font-size: 0.91rem;
     color: #cbd5e1;
-    margin: 0 0 0.85rem 0;
+    margin: 0 0 0.8rem 0;
 }
 .badge-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.45rem;
 }
 .hero-badge {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 999px;
-    padding: 0.24rem 0.72rem;
-    font-size: 0.76rem;
+    padding: 0.22rem 0.68rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: #f8fafc;
 }
 
-/* Executive Decision Strip */
 .verdict-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 0.95rem 1.1rem;
+    padding: 0.9rem 1.05rem;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     height: 100%;
 }
 .verdict-red { border-left: 4px solid #dc2626; }
 .verdict-amber { border-left: 4px solid #d97706; }
 .verdict-green { border-left: 4px solid #059669; }
+.verdict-navy { border-left: 4px solid #1e3a5f; }
 .verdict-label {
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     font-weight: 700;
@@ -89,7 +88,7 @@ html, body, [class*="css"] {
     margin-bottom: 0.2rem;
 }
 .verdict-value {
-    font-size: 1.05rem;
+    font-size: 1.03rem;
     font-weight: 700;
     color: #0f172a;
     margin-bottom: 0.25rem;
@@ -97,37 +96,35 @@ html, body, [class*="css"] {
 .verdict-desc {
     font-size: 0.81rem;
     color: #475569;
-    line-height: 1.4;
+    line-height: 1.42;
 }
 
-/* Metric Cards */
 div[data-testid="stMetric"] {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 0.85rem 1rem;
+    padding: 0.82rem 0.95rem;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 div[data-testid="stMetricLabel"] {
-    font-size: 0.78rem !important;
+    font-size: 0.77rem !important;
     font-weight: 600 !important;
     color: #64748b !important;
 }
 div[data-testid="stMetricValue"] {
-    font-size: 1.45rem !important;
+    font-size: 1.42rem !important;
     font-weight: 800 !important;
     color: #0f172a !important;
 }
 
-/* Tabs Styling */
 button[data-baseweb="tab"] {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
-    padding: 0.45rem 0.95rem;
-    margin-right: 0.35rem;
+    padding: 0.42rem 0.82rem;
+    margin-right: 0.3rem;
     font-weight: 600;
-    font-size: 0.86rem;
+    font-size: 0.82rem;
     color: #334155;
 }
 button[data-baseweb="tab"][aria-selected="true"] {
@@ -136,14 +133,31 @@ button[data-baseweb="tab"][aria-selected="true"] {
     border-color: #1e3a5f !important;
 }
 
-/* Section Container */
 .section-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     padding: 1rem 1.2rem;
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.85rem;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+.memo-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-top: 5px solid #1e3a5f;
+    border-radius: 12px;
+    padding: 1.25rem 1.45rem;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    margin-bottom: 1rem;
+}
+.memo-decision {
+    background: #eff6ff;
+    border-left: 4px solid #1d4ed8;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0.65rem 0 0.9rem 0;
 }
 </style>
 """,
@@ -230,6 +244,8 @@ def load_data():
     cost_sheet = json.loads((RAW_DIR / "cost_sheet.json").read_text(encoding="utf-8"))
     dq = pd.read_csv(PROC_DIR / "data_quality_audit.csv")
     q12 = pd.read_csv(PROC_DIR / "answers_12_questions.csv")
+    hb_official = pd.read_csv(PROC_DIR / "unit_economics_by_hour_band.csv")
+    city_official = pd.read_csv(PROC_DIR / "unit_economics_night_by_city.csv")
     exp_sum = pd.read_csv(PROC_DIR / "experiment_readout_summary.csv")
     exp_wk = pd.read_csv(PROC_DIR / "experiment_weekly_novelty.csv")
     fc = pd.read_csv(PROC_DIR / "night_demand_forecast_4w.csv")
@@ -259,10 +275,10 @@ def load_data():
         - df["packaging_cost"]
         - df["night_store_cost_alloc"]
     )
-    return df, stores, exp, cost_sheet, dq, q12, exp_sum, exp_wk, fc
+    return df, stores, exp, cost_sheet, dq, q12, hb_official, city_official, exp_sum, exp_wk, fc
 
 
-df, stores, exp, cost_sheet, dq, q12, exp_sum, exp_wk, fc = load_data()
+df, stores, exp, cost_sheet, dq, q12, hb_official, city_official, exp_sum, exp_wk, fc = load_data()
 
 all_weeks = sorted(df["week_num"].unique().tolist())
 all_cities = sorted(df["city"].unique().tolist())
@@ -270,7 +286,7 @@ available_bands = [b for b in HOUR_BAND_ORDER if b in df["hour_band"].unique()]
 all_exp = sorted(df["experiment_group"].unique().tolist())
 
 # ---------------------------------------------------------------------------
-# Sidebar Controls & Downloadables
+# Sidebar Controls & Downloadables (M5)
 # ---------------------------------------------------------------------------
 st.sidebar.markdown("## 🦉 Zippto Night Owl")
 st.sidebar.caption("Interactive Slice Filters — update every KPI, chart, and drill-down.")
@@ -328,7 +344,7 @@ selected_bands = st.sidebar.multiselect("Hour Bands", available_bands, key="f_ba
 selected_exp = st.sidebar.multiselect("Experiment Group", all_exp, key="f_exp")
 
 st.sidebar.divider()
-st.sidebar.subheader("📄 Export Reports & Data")
+st.sidebar.subheader("📄 Export Deliverables (M6 & M3)")
 cfo_pdf = REPORTS_DIR / "cfo_memo.pdf"
 rpt_pdf = REPORTS_DIR / "business_analysis.pdf"
 if cfo_pdf.exists():
@@ -341,7 +357,7 @@ if cfo_pdf.exists():
     )
 if rpt_pdf.exists():
     st.sidebar.download_button(
-        "⬇ Full Business Report (PDF)",
+        "⬇ Full Analysis Report (PDF)",
         data=rpt_pdf.read_bytes(),
         file_name="Zippto_Night_Owl_Business_Analysis.pdf",
         mime="application/pdf",
@@ -354,7 +370,7 @@ st.sidebar.download_button(
     mime="text/csv",
     width="stretch",
 )
-st.sidebar.caption("Data: 340,249 raw rows → 316,981 cleaned delivered orders (03 Aug – 22 Nov 2026).")
+st.sidebar.caption("Pipeline: 340,249 raw rows → 316,981 cleaned delivered orders (03 Aug – 22 Nov 2026).")
 
 mask = (
     df["week_num"].isin(selected_weeks)
@@ -372,13 +388,16 @@ st.markdown(
     """
 <div class="hero-banner">
   <div class="hero-title">🦉 Zippto Night Owl — Unit Economics & Experiment Intelligence</div>
-  <div class="hero-subtitle">Settling the CFO vs. Growth debate on midnight-to-4 AM delivery across 4 cities using cleaned operational & randomized A/B data.</div>
+  <div class="hero-subtitle">Complete M1–M7 & Bonus Interactive Platform settling the CFO vs. Growth debate on midnight–4 AM grocery delivery.</div>
   <div class="badge-row">
-    <span class="hero-badge">📦 316,981 Clean Delivered Orders</span>
-    <span class="hero-badge">🌙 Night Window: 00:00–04:00 IST</span>
-    <span class="hero-badge">🚀 Launched: 28 Sep 2026 (Week 9)</span>
-    <span class="hero-badge">🧪 42,000 Users Randomized 50/50</span>
-    <span class="hero-badge">🏙️ Bengaluru · Mumbai · Gurugram · Hyderabad</span>
+    <span class="hero-badge">✅ M1 Data Quality</span>
+    <span class="hero-badge">✅ M2 Unit Economics</span>
+    <span class="hero-badge">✅ M3 12 Questions</span>
+    <span class="hero-badge">✅ M4 Experiment & Novelty</span>
+    <span class="hero-badge">✅ M5 Live Filters & Drill-Down</span>
+    <span class="hero-badge">✅ M6 1-Page CFO Memo</span>
+    <span class="hero-badge">✅ M7 AI Judgment</span>
+    <span class="hero-badge">🌟 Bonus Halo · Forecast · Chat</span>
   </div>
 </div>
 """,
@@ -390,7 +409,7 @@ with v1:
     st.markdown(
         """
 <div class="verdict-card verdict-red">
-  <div class="verdict-label">Unit Economics Reality</div>
+  <div class="verdict-label">M2 · Unit Economics Reality</div>
   <div class="verdict-value">Night loses ₹21.52 / order (-₹631.5k)</div>
   <div class="verdict-desc">Vs +₹97.17 daytime CM/order. Fixed store costs (₹2,300/store-night) + ₹58 rider payouts outweigh lower night AOV (₹475 vs ₹575).</div>
 </div>
@@ -401,7 +420,7 @@ with v2:
     st.markdown(
         """
 <div class="verdict-card verdict-amber">
-  <div class="verdict-label">Free-Delivery Experiment</div>
+  <div class="verdict-label">M4 · Free-Delivery Experiment</div>
   <div class="verdict-value">Novelty Decay: +36.6% → -0.03%</div>
   <div class="verdict-desc">Waiving the ₹25 fee burnt ₹24.60/order with zero conversion lift (p=0.38), zero daytime halo (p=0.28), and full decay by Week 8 (p=0.99).</div>
 </div>
@@ -412,7 +431,7 @@ with v3:
     st.markdown(
         """
 <div class="verdict-card verdict-green">
-  <div class="verdict-label">CFO Recommended Action</div>
+  <div class="verdict-label">M6 · CFO Recommended Action</div>
   <div class="verdict-value">End Fee Waiver · Keep Ben & Mum</div>
   <div class="verdict-desc">At ₹25 fee, Bengaluru (+₹10.58) & Mumbai (+₹4.31) are profitable. Consolidate Gurugram & Hyderabad from 4 hubs → 2 (+₹663k swing).</div>
 </div>
@@ -427,7 +446,7 @@ if filtered.empty:
     st.stop()
 
 # ---------------------------------------------------------------------------
-# Dynamic KPI Strip
+# Dynamic KPI Strip (M5)
 # ---------------------------------------------------------------------------
 n_orders = len(filtered)
 total_gmv = filtered["gmv"].sum()
@@ -454,17 +473,18 @@ c6.metric("On-Time %", f"{ontime_pct:.2f}%", f"Avg {filtered['delivered_minutes'
 st.markdown("<div style='height: 0.4rem'></div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
-# Main Interactive Workspace Tabs
+# Complete M1–M7 & Bonus Workspace Tabs
 # ---------------------------------------------------------------------------
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "📊 Executive Overview & 12 Questions",
-    "💸 Unit Economics & Policy Simulator",
-    "🧪 Experiment & Novelty Lab",
-    "🔮 Bonus: Halo & 4-Week Forecast",
-    "💬 Ask the Data AI/SQL Chat",
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    "📊 Overview · M1 & M3",
+    "💸 Unit Economics · M2 & M5",
+    "🧪 Experiment · M4",
+    "📄 CFO Memo & AI · M6 & M7",
+    "🔮 Bonus: Halo & Forecast",
+    "💬 Bonus: Ask the Data",
 ])
 
-# === TAB 1: OVERVIEW, 12 QUESTIONS & M1 AUDIT ===
+# === TAB 1: OVERVIEW, M1 DATA QUALITY & M3 12 QUESTIONS ===
 with tab1:
     col_l, col_r = st.columns([1.25, 1])
     with col_l:
@@ -536,16 +556,22 @@ with tab1:
         )
 
     st.divider()
-    st.subheader("M3: Interactive 12 Business Questions & SQL Verification Explorer")
-    q_search = st.text_input("Filter questions by keyword (e.g., GMV, refund, UTC, repeat, margin, lift):", "")
-    for _, r in q12.iterrows():
-        q_id = int(r["Q"])
-        q_txt = str(r["Question"])
-        ans_txt = str(r["Answer"])
-        if q_search.strip() and q_search.lower() not in q_txt.lower() and q_search.lower() not in ans_txt.lower():
-            continue
-        with st.expander(f"Q{q_id:02d}: {q_txt}  →  **{ans_txt}**"):
-            st.code(Q_SQL[q_id], language="sql")
+    st.subheader("M3: The 12 Business Questions — Verified Answer Table & DuckDB SQL")
+    q_view_mode = st.radio("View Mode", ["Interactive Cards + SQL", "Compact Answer Table"], horizontal=True)
+    if q_view_mode == "Compact Answer Table":
+        q_full = q12.copy()
+        q_full["DuckDB SQL"] = q_full["Q"].map(Q_SQL)
+        st.dataframe(q_full, width="stretch", hide_index=True)
+    else:
+        q_search = st.text_input("Filter questions by keyword (e.g., GMV, refund, UTC, repeat, margin, lift):", "")
+        for _, r in q12.iterrows():
+            q_id = int(r["Q"])
+            q_txt = str(r["Question"])
+            ans_txt = str(r["Answer"])
+            if q_search.strip() and q_search.lower() not in q_txt.lower() and q_search.lower() not in ans_txt.lower():
+                continue
+            with st.expander(f"Q{q_id:02d}: {q_txt}  →  **{ans_txt}**"):
+                st.code(Q_SQL[q_id], language="sql")
 
     st.divider()
     st.subheader("M1: Data Quality Audit & Cleaning Funnel (340,249 Raw → 316,981 Clean Delivered)")
@@ -571,11 +597,11 @@ with tab1:
         fig_fun.update_layout(title="Record Cleaning Reconciliation Funnel")
         st.plotly_chart(style_plotly(fig_fun, height=300), width="stretch")
 
-# === TAB 2: UNIT ECONOMICS, STORE DRILL-DOWN & CFO SIMULATOR ===
+# === TAB 2: M2 UNIT ECONOMICS, M5 DRILL-DOWN & CFO SIMULATOR ===
 with tab2:
+    st.subheader("M2: Unit Economics Margin Build-Up (GMV → Net Revenue → Contribution Margin)")
     wf_col1, wf_col2 = st.columns([1.2, 1])
     with wf_col1:
-        st.subheader("Per-Order Contribution Margin Waterfall")
         wf_mode = st.radio(
             "Waterfall View",
             ["Current Filtered Slice", "Compare: Night Control (₹25) vs Free Delivery (₹0)"],
@@ -619,9 +645,8 @@ with tab2:
             st.plotly_chart(style_plotly(fig_comp, height=380), width="stretch")
 
     with wf_col2:
-        st.subheader("Hour Band × City Matrix")
         hm_metric = st.selectbox(
-            "Heatmap Metric",
+            "Hour Band × City Matrix Metric",
             ["Contribution Margin / Order (₹)", "Order Count", "AOV (₹)", "On-Time %"],
         )
         metric_map = {
@@ -645,8 +670,12 @@ with tab2:
         )
         st.plotly_chart(style_plotly(fig_hm, height=380), width="stretch")
 
+    with st.expander("View Complete M2 Unit Economics Build-Up Table by Hour Band & City (Since Launch)"):
+        st.dataframe(hb_official, width="stretch", hide_index=True)
+        st.dataframe(city_official, width="stretch", hide_index=True)
+
     st.divider()
-    st.subheader("Store-Level Night Density vs. Break-Even Drill-Down")
+    st.subheader("M5: Store-Level Night Density vs. Break-Even Drill-Down")
     d_c1, d_c2 = st.columns([1.15, 1])
     with d_c1:
         night_stores_df = (
@@ -845,22 +874,27 @@ with tab2:
         fig_be.update_layout(title="Night Store Density Break-Even Curve", xaxis_title="Orders per Store-Night", yaxis_title="CM / Order (₹)", showlegend=False)
         st.plotly_chart(style_plotly(fig_be, height=290), width="stretch")
 
-# === TAB 3: EXPERIMENT & NOVELTY LAB ===
+# === TAB 3: M4 EXPERIMENT & NOVELTY LAB ===
 with tab3:
+    st.subheader("M4: Free-Delivery Experiment Readout (42,000 Assigned Users, 50/50 Split)")
     e_c1, e_c2, e_c3, e_c4 = st.columns(4)
     e_c1.metric("Randomization Split", "50.23% vs 49.77%", "SRM p = 0.339 (Pass)")
     e_c2.metric("Pre-Launch AA Balance", "3.408 vs 3.414", "Orders/user p = 0.826")
     e_c3.metric("Night Conversion Lift", "+0.35 pp", "21.53% vs 21.18% (p = 0.377)")
     e_c4.metric("Night Orders / User Lift", "+14.85%", "0.7467 vs 0.6501 (p = 1.66e-10)")
 
+    exp_disp = exp_sum.copy()
+    exp_disp["Rel. Change"] = [
+        f"{r['Rel Lift %']:+.2f}%" if r["Control"] > 0 else f"Loss x{abs(r['Free Delivery'] / r['Control']):.1f}"
+        for _, r in exp_disp.iterrows()
+    ]
     st.dataframe(
-        exp_sum.style.format({
+        exp_disp[["Metric", "Control", "Free Delivery", "Abs Diff", "CI95 Low", "CI95 High", "Rel. Change", "Welch p-value", "MWU p-value"]].style.format({
             "Control": "{:.4f}",
             "Free Delivery": "{:.4f}",
             "Abs Diff": "{:+.4f}",
             "CI95 Low": "{:+.4f}",
             "CI95 High": "{:+.4f}",
-            "Rel Lift %": "{:+.2f}%",
             "Welch p-value": "{:.3e}",
             "MWU p-value": "{:.3e}",
         }),
@@ -872,15 +906,7 @@ with tab3:
     with c_nov:
         st.subheader("Novelty Effect Decay (Weeks 1–8 Post-Launch)")
         fig_nov = go.Figure()
-        fig_nov.add_trace(
-            go.Scatter(
-                x=exp_wk["post_week"],
-                y=exp_wk["lift_ci_hi_pct"],
-                mode="lines",
-                line=dict(width=0),
-                showlegend=False,
-            )
-        )
+        fig_nov.add_trace(go.Scatter(x=exp_wk["post_week"], y=exp_wk["lift_ci_hi_pct"], mode="lines", line=dict(width=0), showlegend=False))
         fig_nov.add_trace(
             go.Scatter(
                 x=exp_wk["post_week"],
@@ -942,8 +968,120 @@ with tab3:
         fig_ce.add_hline(y=0, line_color="#334155")
         st.plotly_chart(style_plotly(fig_ce, height=345), width="stretch")
 
-# === TAB 4: BONUS HALO & 4-WEEK FORECAST ===
+    with st.expander("View Weekly Novelty Decay Statistics (Weeks 1–8)"):
+        st.dataframe(
+            exp_wk.style.format({
+                "control_rate": "{:.4f}",
+                "free_delivery_rate": "{:.4f}",
+                "lift_pct": "{:+.2f}%",
+                "lift_ci_lo_pct": "{:+.2f}%",
+                "lift_ci_hi_pct": "{:+.2f}%",
+                "p_value": "{:.3e}",
+            }),
+            width="stretch",
+            hide_index=True,
+        )
+
+# === TAB 4: M6 CFO MEMO & M7 AI JUDGMENT ===
 with tab4:
+    st.subheader("M6: CFO Decision Memorandum (1-Page Executive Brief)")
+    st.markdown(
+        """
+<div class="memo-box">
+  <div style="font-size:1.15rem;font-weight:800;color:#0f172a;">MEMORANDUM — ZIPPTO NIGHT OWL (00:00–04:00 IST)</div>
+  <div style="font-size:0.84rem;color:#475569;margin-top:0.15rem;">
+    <b>To:</b> Chief Financial Officer &nbsp;|&nbsp; <b>From:</b> Manas Patel (Data Analytics) &nbsp;|&nbsp; <b>Scope:</b> 173,726 Cleaned Post-Launch Orders (Weeks 9–16)
+  </div>
+  <div class="memo-decision">
+    DECISION: End the Free-Delivery Waiver immediately; retain Night Owl (at ₹25 delivery fee) ONLY in Bengaluru &amp; Mumbai; consolidate Gurugram &amp; Hyderabad from 4 night hubs to 2 each (or pause) until density exceeds 37 orders/store-night.
+  </div>
+  <ol style="font-size:0.88rem;color:#1e293b;line-height:1.55;margin-bottom:0.6rem;">
+    <li><b>Evidence 1 — Night losses (-₹21.52/order; -₹631,513 over 8 weeks) are driven by fee waivers and Tier-2 store density:</b> Day orders yield +₹97.17 CM/order vs -₹21.52 at night (lower AOV ₹475.08 vs ₹575.30; ₹58 rider cost; ₹2,060,800 fixed night-store cost). Yet under <b>Control (₹25 fee)</b>, <b>Bengaluru (+₹10.58/order; +₹50,076)</b> and <b>Mumbai (+₹4.31/order; +₹17,513)</b> are already profitable—while Gurugram (-₹37.14) and Hyderabad (-₹38.24) sit at ~23 orders/store-night vs ~37.0 break-even.</li>
+    <li><b>Evidence 2 — Free delivery destroys ₹24.60/order in margin for a temporary novelty spike:</b> Randomization passed (SRM p=0.339; AA p=0.826). Overall orders/user rose +14.85% (p=1.66e-10), but conversion barely moved (+0.35 pp, p=0.377), CM/order collapsed (-₹8.31 → -₹32.91), and weekly lift decayed monotonically from <b>+36.57% in Week 1</b> to <b>-0.03% in Week 8 (p=0.994)</b>.</li>
+    <li><b>Evidence 3 — No daytime habit halo &amp; 50% higher night refunds:</b> Free-delivery assignment yielded no significant daytime lift (3.454 vs 3.421 orders, +0.95%, p=0.275), night adopters' daytime frequency was flat pre/post (-0.015 orders), and night refund GMV runs <b>2.72% vs 1.81% daytime</b>.</li>
+  </ol>
+  <div style="font-size:0.84rem;color:#334155;">
+    <b>Key Risks &amp; Mitigations:</b> (1) <i>Churn after ending free delivery</i> → test MOV ≥ ₹599 fee waivers; (2) <i>Catchment loss in Gurugram/Hyderabad</i> → verify 15-min SLA before closing 2 of 4 hubs; (3) <i>Refund leakage</i> → audit top-refunded night SKUs.
+  </div>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
+
+    night_arm_tbl = (
+        df[df["since_launch"] & df["is_night"]]
+        .groupby(["city", "experiment_group"], as_index=False)
+        .agg(orders=("order_id", "count"), cm_order=("contribution_margin", "mean"), total_cm=("contribution_margin", "sum"))
+        .pivot(index="city", columns="experiment_group", values=["orders", "cm_order", "total_cm"])
+    )
+    memo_city_df = pd.DataFrame([
+        {
+            "City": c,
+            "Control Orders (₹25)": int(night_arm_tbl.loc[c, ("orders", "control")]),
+            "Control CM/Order": float(night_arm_tbl.loc[c, ("cm_order", "control")]),
+            "Control Total CM": float(night_arm_tbl.loc[c, ("total_cm", "control")]),
+            "Free Del. Orders (₹0)": int(night_arm_tbl.loc[c, ("orders", "free_delivery")]),
+            "Free Del. CM/Order": float(night_arm_tbl.loc[c, ("cm_order", "free_delivery")]),
+            "Free Del. Total CM": float(night_arm_tbl.loc[c, ("total_cm", "free_delivery")]),
+        }
+        for c in ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]
+    ])
+    st.dataframe(
+        memo_city_df.style.format({
+            "Control Orders (₹25)": "{:,}",
+            "Control CM/Order": "₹{:+.2f}",
+            "Control Total CM": "₹{:+,.0f}",
+            "Free Del. Orders (₹0)": "{:,}",
+            "Free Del. CM/Order": "₹{:+.2f}",
+            "Free Del. Total CM": "₹{:+,.0f}",
+        }),
+        width="stretch",
+        hide_index=True,
+    )
+
+    st.divider()
+    st.subheader("M7: AI Judgment — Where AI Helped, Verification & Where It Failed")
+    j1, j2, j3 = st.columns(3)
+    with j1:
+        st.markdown(
+            """
+<div class="verdict-card verdict-green">
+  <div class="verdict-label">1. Where AI Helped</div>
+  <div class="verdict-value">Speed &amp; Multi-Engine Prototyping</div>
+  <div class="verdict-desc">Accelerated building the DuckDB SQL cleaning scripts, pandas statistical suite (Welch t-test, Mann-Whitney U, 95% CIs), Holt-Winters 4-week demand forecast, automated ReportLab PDF generator, and this interactive Streamlit dashboard.</div>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+    with j2:
+        st.markdown(
+            """
+<div class="verdict-card verdict-navy">
+  <div class="verdict-label">2. How Every Output Was Verified</div>
+  <div class="verdict-value">Dual-Engine Reconciliation &amp; Assertions</div>
+  <div class="verdict-desc">Every Q1–Q12 metric was cross-checked identically between Jupyter notebooks (pandas) and DuckDB SQL, backed by 1-to-1 parent order linkage tests on all 10,005 refund rows, 896 store-night coverage checks, and automated Streamlit <code>AppTest</code> checks.</div>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+    with j3:
+        st.markdown(
+            """
+<div class="verdict-card verdict-red">
+  <div class="verdict-label">3. Where AI / Naive Logic Failed</div>
+  <div class="verdict-value">3 Silent Data Traps Caught &amp; Fixed</div>
+  <div class="verdict-desc">
+    • <b>+6h Refund Timestamp Shift:</b> Naive timestamp filtering yields <i>0 night refunds</i> (all 1,357 night refunds are stamped 06:00–09:59 IST) &amp; mislabels 2,946 day refunds as night.<br>
+    • <b>DuckDB CSV Sniffer:</b> Auto-typed <code>created_at</code> as <code>TIMESTAMPTZ</code>, crashing <code>LIKE '%Z'</code> until <code>VARCHAR</code> override.<br>
+    • <b>Shallow Dedup:</b> <code>drop_duplicates()</code> catches 1,133 rows vs all 3,702 <code>order_id</code> duplicates.
+  </div>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+
+# === TAB 5: BONUS HALO & 4-WEEK FORECAST ===
+with tab5:
     st.subheader("Bonus 1: Do Night Users Order More During the Day? (Daytime Halo Check)")
     halo_c1, halo_c2 = st.columns([1.15, 1])
     with halo_c1:
@@ -1024,8 +1162,8 @@ with tab4:
         hide_index=True,
     )
 
-# === TAB 5: CONVERSATIONAL ASK-THE-DATA CHAT ===
-with tab5:
+# === TAB 6: CONVERSATIONAL ASK-THE-DATA CHAT ===
+with tab6:
     st.subheader('Bonus 3: "Ask the Data" Chat (Live DuckDB SQL Engine)')
     st.caption("Ask questions in plain English — parsed into live DuckDB SQL with auto-generated Plotly visualizations.")
 
