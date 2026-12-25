@@ -1,18 +1,25 @@
 # Dashboard Deliverables (M5)
 
-## Live Dashboard Requirement
+## Live Dashboard (`dashboard/app.py`)
 
-Per the Round 2 submission rules:
-- Accepted platforms: **Power BI, Looker Studio, Metabase, Tableau Public, or Streamlit**
-- **Must open in an incognito window without requiring login**
-- Required metrics:
-  - Orders, GMV, AOV, Contribution Margin per Order, Repeat Rate, On-Time %
-- Required filters & interactivity:
-  - City, Hour Band (Night vs Day / granular hour buckets), Week, Experiment Group, plus drill-down capability
+An interactive **Streamlit** application (`dashboard/app.py`) built directly on the cleaned dataset (`data/processed/orders_delivered_clean.parquet`) and verified M1–M4 outputs.
 
-## Files in This Folder
+### Features Included (M5 + Bonus)
+- **KPI Strip:** Delivered Orders, Gross & Net GMV, AOV, Contribution Margin per Order (with store-night fixed cost allocation), Repeat Rate, and On-Time %
+- **Sidebar Filters:** Time Period (`Since Launch Weeks 9–16`, `All 16 Weeks`, `Pre-Launch`), Weeks, Cities, Night/Day Window, Granular Hour Bands, and Experiment Group
+- **Tabs & Drill-Down:**
+  1. **Overview & 12 Questions:** Weekly trend, city table, verified M3 12-question answer key, and M1 data quality audit waterfall
+  2. **Unit Economics & Drill-Down:** Per-order Margin Waterfall, Hour Band × City heatmap, and interactive **City → Store** drill-down vs break-even store density (`~37.1` orders/store-night)
+  3. **Experiment & Novelty Effect:** SRM/AA validation, 95% CIs, **Weeks 1–8 novelty decay chart**, and City × Experiment interaction
+  4. **Bonus — Daytime Halo & 4-Week Forecast:** DiD daytime spillover check and Holt-Winters 28-day night demand forecast
+  5. **Bonus — "Ask the Data" Chat:** Live DuckDB SQL query assistant over the cleaned dataset
 
-- `dashboard.pbix` *(place Power BI Desktop workbook here if using Power BI)*
-- *(Optional / Recommended for public no-login hosting)* `app.py` for Streamlit Community Cloud deployment (also supports Bonus "Ask the Data" chat and 4-week demand forecast).
+### Run Locally
+```bash
+streamlit run dashboard/app.py
+```
 
-> **Important Note on Power BI:** Publishing a `.pbix` to a public incognito URL via Power BI Service ("Publish to web") requires a Power BI Pro/organization tenant with public embed enabled by an admin. If your account cannot create a public no-login Power BI link, a Streamlit app (`dashboard/app.py`) using the exact same cleaned data and verified SQL/notebook metrics satisfies the live link requirement cleanly.
+### Deploy Public No-Login Link (Streamlit Community Cloud)
+1. Go to [share.streamlit.io](https://share.streamlit.io/) and sign in with GitHub (`ManasPatel0`).
+2. Click **Create app** -> select repo `ManasPatel0/Zippto-Night-Owl-`, branch `main`, and main file path `dashboard/app.py`.
+3. Click **Deploy** (uses `requirements.txt` and reads files directly from the repo — opens in any incognito browser without login).
