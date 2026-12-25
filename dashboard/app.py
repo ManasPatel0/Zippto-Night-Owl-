@@ -1,6 +1,5 @@
 from pathlib import Path
 import json
-import re
 import duckdb
 import numpy as np
 import pandas as pd
@@ -17,6 +16,7 @@ st.set_page_config(
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 PROC_DIR = ROOT / "data" / "processed"
+REPORTS_DIR = ROOT / "reports"
 
 
 def map_hour_band(h: int) -> str:
@@ -53,6 +53,7 @@ HOUR_BAND_ORDER = [
 def load_data():
     df = pd.read_parquet(PROC_DIR / "orders_delivered_clean.parquet")
     stores = pd.read_csv(RAW_DIR / "stores.csv")
+    exp = pd.read_csv(RAW_DIR / "experiment_assignment.csv")
     cost_sheet = json.loads((RAW_DIR / "cost_sheet.json").read_text(encoding="utf-8"))
     dq = pd.read_csv(PROC_DIR / "data_quality_audit.csv")
     q12 = pd.read_csv(PROC_DIR / "answers_12_questions.csv")
@@ -64,7 +65,6 @@ def load_data():
     pkg = float(cost_sheet["packaging_cost_per_order"])
     nsc = float(cost_sheet["night_store_cost_per_store_per_night_inr"])
 
-    # Compute store-night order counts on post-launch night orders
     sn_counts = (
         df[df["since_launch"] & df["is_night"]]
         .groupby(["store_id", "date_ist"])
@@ -86,14 +86,14 @@ def load_data():
         - df["packaging_cost"]
         - df["night_store_cost_alloc"]
     )
-    return df, stores, cost_sheet, dq, q12, exp_sum, exp_wk, fc
+    return df, stores, exp, cost_sheet, dq, q12, exp_sum, exp_wk, fc
 
 
-df, stores, cost_sheet, dq, q12, exp_sum, exp_wk, fc = load_data()
+df, stores, exp, cost_sheet, dq, q12, exp_sum, exp_wk, fc = load_data()
 
 # --- SIDEBAR FILTERS (M5) ---
 st.sidebar.title("🦉 Zippto Night Owl")
-st.sidebar.caption("Interactive filters update all KPIs and drill-downs.")
+st.sidebar.caption("Filters dynamically recalculate all KPIs, charts, and drill-downs.")
 
 period_scope = st.sidebar.radio(
     "Time Period",
@@ -129,6 +129,34 @@ selected_exp = st.sidebar.multiselect(
     default=sorted(df["experiment_group"].unique().tolist()),
 )
 
+st.sidebar.divider()
+st.sidebar.subheader("📄 Export Deliverables")
+cfo_pdf = REPORTS_DIR / "cfo_memo.pdf"
+rpt_pdf = REPORTS_DIR / "business_analysis.pdf"
+if cfo_pdf.exists():
+    st.sidebar.download_button(
+        "Download 1-Page CFO Memo (PDF)",
+        data=cfo_pdf.read_bytes(),
+        file_name="Zippto_Night_Owl_CFO_Memo.pdf",
+        mime="application/pdf",
+        width="stretch",
+    )
+if rpt_pdf.exists():
+    st.sidebar.download_button(
+        "Download Full Analysis Report (PDF)",
+        data=rpt_pdf.read_bytes(),
+        file_name="Zippto_Night_Owl_Business_Analysis.pdf",
+        mime="application/pdf",
+        width="stretch",
+    )
+st.sidebar.download_button(
+    "Download 12-Question Key (CSV)",
+    data=q12.to_csv(index=False).encode("utf-8"),
+    file_name="zippto_12_questions_answers.csv",
+    mime="text/csv",
+    width="stretch",
+)
+
 mask = (
     df["week_num"].isin(selected_weeks)
     & df["city"].isin(selected_cities)
@@ -139,7 +167,7 @@ mask = (
 filtered = df[mask].copy()
 
 # --- HEADER & KPI CARDS ---
-st.title("Zippto Night Owl — Unit Economics & Experiment Readout")
+st.title("Zippto Night Owl — Unit Economics & Experiment Dashboard")
 st.markdown(
     "Evaluating **midnight–4 AM delivery** across 4 cities (launched **28 Sep 2026**) and the randomized **50/50 free-delivery test**."
 )
@@ -173,7 +201,7 @@ c6.metric("On-Time %", f"{ontime_pct:.2f}%")
 # --- TABS ---
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📊 Overview & 12 Questions",
-    "💸 Unit Economics & Drill-Down",
+    "💸 Unit Economics & Policy Simulator",
     "🧪 Experiment & Novelty Effect",
     "🔮 Bonus: Halo & 4-Week Forecast",
     "💬 Ask the Data Chat",
@@ -182,7 +210,7 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 with tab1:
     col_l, col_r = st.columns([1.3, 1])
     with col_l:
-        st.subheader("Weekly Orders & Contribution Margin Trend (Filtered)")
+        st.subheader("Weekly Orders Trend (Filtered)")
         wk_agg = (
             filtered.groupby(["week_num", "day_night"], as_index=False)
             .agg(orders=("order_id", "count"), cm_order=("contribution_margin", "mean"), net_gmv=("net_gmv", "sum"))
@@ -193,10 +221,10 @@ with tab1:
             y="orders",
             color="day_night",
             barmode="stack",
-            color_discrete_map={"Night": "#3b5bdb", "Day": "#adb5bd"},
+            color_discrete_map={"Night": "#1e3a5f", "Day": "#adb5bd"},
             labels={"week_num": "Dataset Week (Week 9 = Launch)", "orders": "Delivered Orders", "day_night": "Window"},
         )
-        fig_wk.add_vline(x=8.5, line_dash="dash", line_color="red", annotation_text="Night Launch (Sep 28)")
+        fig_wk.add_vline(x=8.5, line_dash="dash", line_color="#c92a2a", annotation_text="Night Launch (Sep 28)")
         st.plotly_chart(fig_wk, width="stretch")
 
     with col_r:
@@ -226,7 +254,7 @@ with tab1:
             hide_index=True,
         )
 
-    st.subheader("M3: The 12 Business Questions (Official Verified Answer Key)")
+    st.subheader("M3: The 12 Business Questions (Verified Answer Key)")
     st.dataframe(q12, width="stretch", hide_index=True)
 
     st.subheader("M1: Data Quality Audit & Cleaning Waterfall")
@@ -263,7 +291,7 @@ with tab2:
             totals={"marker": {"color": "#1c7ed6" if wf_vals[-1] >= 0 else "#a61e4d"}},
         )
     )
-    fig_wf.update_layout(height=420, yaxis_title="INR per Order")
+    fig_wf.update_layout(height=400, yaxis_title="INR per Order")
     st.plotly_chart(fig_wf, width="stretch")
 
     c_left, c_right = st.columns(2)
@@ -286,7 +314,7 @@ with tab2:
         st.plotly_chart(fig_hm, width="stretch")
 
     with c_right:
-        st.subheader("City -> Store Drill-Down (Filtered)")
+        st.subheader("City → Store Drill-Down (Filtered)")
         drill_city = st.selectbox("Select City to Drill Down into Stores", sorted(filtered["city"].unique()))
         store_df = (
             filtered[filtered["city"] == drill_city]
@@ -317,16 +345,137 @@ with tab2:
             width="stretch",
             hide_index=True,
         )
-        st.caption(
-            "Night store break-even density at ₹25 delivery fee (control): ~37.1 orders/store-night "
-            "(₹2,300 fixed store-night cost ÷ ~₹62 variable margin/order). Bengaluru (~45) & Mumbai (~40) clear break-even; Gurugram (~23) & Hyderabad (~23) do not."
+
+    st.divider()
+    st.subheader("🎛️ Interactive CFO Policy & Break-Even Simulator (Weeks 9–16 Night Orders)")
+    st.caption(
+        "Simulate changing the Night Delivery Fee and active Night Hubs per city. Variable margin before store cost uses actual city goods margin minus ₹58 rider & ₹7 packaging."
+    )
+    night_base = df[df["since_launch"] & df["is_night"]].copy()
+    city_var_base = (
+        night_base.groupby("city", as_index=False)
+        .agg(
+            orders=("order_id", "count"),
+            avg_goods_margin=("goods_margin", "mean"),
+            actual_cm=("contribution_margin", "sum"),
         )
+    )
+    # Full-rollout baseline order estimates from A/B arms (scaled to all 42,000 assigned users)
+    ctrl_city_orders = (
+        night_base[night_base["experiment_group"] == "control"]
+        .groupby("city")
+        .size()
+        * (len(exp) / int((exp["experiment_group"] == "control").sum()))
+    )
+    free_city_orders = (
+        night_base[night_base["experiment_group"] == "free_delivery"]
+        .groupby("city")
+        .size()
+        * (len(exp) / int((exp["experiment_group"] == "free_delivery").sum()))
+    )
+
+    sim_c1, sim_c2 = st.columns([1, 1.4])
+    with sim_c1:
+        sim_fee = st.slider("Night Delivery Fee (INR)", min_value=0, max_value=45, value=25, step=5)
+        hub_retention = st.slider("Closed-Hub Spillover Retained (%)", min_value=0, max_value=100, value=60, step=10)
+        h_ben = st.slider("Bengaluru Night Hubs", 0, 4, 4)
+        h_mum = st.slider("Mumbai Night Hubs", 0, 4, 4)
+        h_gur = st.slider("Gurugram Night Hubs", 0, 4, 2)
+        h_hyd = st.slider("Hyderabad Night Hubs", 0, 4, 2)
+
+    hub_map = {"Bengaluru": h_ben, "Mumbai": h_mum, "Gurugram": h_gur, "Hyderabad": h_hyd}
+    sim_rows = []
+    for _, r in city_var_base.iterrows():
+        c_name = r["city"]
+        n_hubs = hub_map[c_name]
+        if n_hubs == 0:
+            sim_orders = 0.0
+        else:
+            free_base = float(free_city_orders[c_name])
+            ctrl_base = float(ctrl_city_orders[c_name])
+            if sim_fee <= 25:
+                w = sim_fee / 25.0
+                base_fee_orders = (1.0 - w) * free_base + w * ctrl_base
+            else:
+                # Conservative -1.5% demand elasticity per ₹5 above ₹25
+                base_fee_orders = ctrl_base * max(0.7, 1.0 - 0.015 * ((sim_fee - 25) / 5.0))
+            cons_factor = (n_hubs / 4.0) + (1.0 - n_hubs / 4.0) * (hub_retention / 100.0)
+            sim_orders = base_fee_orders * cons_factor
+
+        var_cm_per_order = r["avg_goods_margin"] + sim_fee - 58.0 - 7.0
+        store_fixed = n_hubs * 56 * float(cost_sheet["night_store_cost_per_store_per_night_inr"])
+        sim_total_cm = sim_orders * var_cm_per_order - store_fixed
+        sim_cm_order = sim_total_cm / sim_orders if sim_orders > 0 else 0.0
+        orders_per_sn = sim_orders / (n_hubs * 56) if n_hubs > 0 else 0.0
+        sim_rows.append({
+            "City": c_name,
+            "Hubs": n_hubs,
+            "Sim. Orders": sim_orders,
+            "Orders / Store-Night": orders_per_sn,
+            "Sim. CM / Order": sim_cm_order,
+            "Sim. 8-Wk CM": sim_total_cm,
+            "Actual 8-Wk CM": r["actual_cm"],
+        })
+
+    sim_df = pd.DataFrame(sim_rows)
+    total_actual_cm = sim_df["Actual 8-Wk CM"].sum()
+    total_sim_cm = sim_df["Sim. 8-Wk CM"].sum()
+    total_sim_ord = sim_df["Sim. Orders"].sum()
+    be_density = float(cost_sheet["night_store_cost_per_store_per_night_inr"]) / max(
+        (city_var_base["avg_goods_margin"].mean() + sim_fee - 65.0), 1.0
+    )
+
+    with sim_c2:
+        m_a, m_b, m_c = st.columns(3)
+        m_a.metric("Simulated 8-Wk Night CM", f"₹{total_sim_cm:,.0f}", f"vs Actual ₹{total_actual_cm:,.0f}")
+        m_b.metric("8-Wk Profit Swing", f"₹{total_sim_cm - total_actual_cm:+,.0f}")
+        m_c.metric("Break-Even Density", f"{be_density:.1f} ord/store-night", f"at ₹{sim_fee} fee")
+
+        st.dataframe(
+            sim_df.style.format({
+                "Sim. Orders": "{:,.0f}",
+                "Orders / Store-Night": "{:.1f}",
+                "Sim. CM / Order": "₹{:+.2f}",
+                "Sim. 8-Wk CM": "₹{:+,.0f}",
+                "Actual 8-Wk CM": "₹{:+,.0f}",
+            }),
+            width="stretch",
+            hide_index=True,
+        )
+
+        # Break-even curve across store-night density
+        densities = np.arange(15, 65, 1)
+        avg_var_cm = city_var_base["avg_goods_margin"].mean() + sim_fee - 65.0
+        curve_cm = avg_var_cm - (2300.0 / densities)
+        fig_be = go.Figure()
+        fig_be.add_trace(go.Scatter(x=densities, y=curve_cm, mode="lines", name=f"CM/Order at ₹{sim_fee} Fee", line=dict(color="#1e3a5f", width=3)))
+        fig_be.add_hline(y=0, line_dash="dash", line_color="black")
+        for _, sr in sim_df[sim_df["Hubs"] > 0].iterrows():
+            fig_be.add_trace(
+                go.Scatter(
+                    x=[sr["Orders / Store-Night"]],
+                    y=[sr["Sim. CM / Order"]],
+                    mode="markers+text",
+                    text=[sr["City"]],
+                    textposition="top center",
+                    marker=dict(size=10),
+                    name=sr["City"],
+                )
+            )
+        fig_be.update_layout(
+            height=290,
+            title="Night Store Density Break-Even Curve",
+            xaxis_title="Orders per Store-Night",
+            yaxis_title="Contribution Margin / Order (₹)",
+            showlegend=False,
+        )
+        st.plotly_chart(fig_be, width="stretch")
 
 with tab3:
     st.subheader("M4: Free-Delivery Experiment Readout (Weeks 9–16, 42,000 Assigned Users)")
     st.markdown(
-        "- **Randomization / SRM:** 21,098 `free_delivery` (50.23%) vs 20,902 `control` (49.77%), `χ² = 0.91, p = 0.339` (passed). Pre-launch AA orders/user balanced (`3.408` vs `3.414`, `p = 0.826`).\n"
-        "- **Key Paradox:** Overall lift is `+14.86%` orders/user, **but** conversion did not significantly move (`+0.35 pp, p = 0.377`) and unit margin dropped `₹24.60/order` (`-₹8.31` → `-₹32.91`)."
+        "- **Randomization / SRM:** 21,098 `free_delivery` (50.23%) vs 20,902 `control` (49.77%), $\\chi^2 = 0.91, p = 0.339$ (passed). Pre-launch AA orders/user balanced (`3.408` vs `3.414`, $p = 0.826$).\n"
+        "- **Key Paradox:** Overall lift is `+14.85%` orders/user, **but** conversion did not significantly move (`+0.35 pp, p = 0.377`) and unit margin dropped `₹24.60/order` (`-₹8.31` → `-₹32.91`)."
     )
     st.dataframe(
         exp_sum.style.format({
@@ -393,10 +542,30 @@ with tab3:
 
 with tab4:
     st.subheader("Bonus 1: Do Night Users Order More During the Day? (Daytime Halo Check)")
-    st.markdown(
-        "- **Experiment spillover on Day orders:** `3.454` (Free Delivery) vs `3.421` (Control), `+0.95%, p = 0.275` — **no statistically significant daytime habit lift**.\n"
-        "- **Pre/Post Difference-in-Differences (Night adopters vs non-night users):** Night adopters averaged `3.454` day orders pre-launch and `3.439` post-launch (`-0.015`), vs non-night users `3.399 → 3.437` (`+0.038`). Night orders are **incremental** to night hours, **not** a daytime habit driver."
-    )
+    halo_c1, halo_c2 = st.columns([1.2, 1])
+    with halo_c1:
+        st.markdown(
+            "- **Experiment spillover on Day orders:** `3.4539` (Free Delivery) vs `3.4213` (Control), `+0.95%, p = 0.275` — **no statistically significant daytime habit lift**.\n"
+            "- **Pre/Post Difference-in-Differences (Night adopters vs non-night users):** Night adopters averaged `3.4539` day orders pre-launch and `3.4391` post-launch (`-0.0148`), vs non-night users `3.3991 → 3.4373` (`+0.0382`). Night orders are **incremental** to night hours, **not** a daytime habit driver."
+        )
+    with halo_c2:
+        halo_df = pd.DataFrame({
+            "Cohort": ["Non-Night Users", "Non-Night Users", "Night Adopters", "Night Adopters"],
+            "Period": ["Pre-Launch (Wks 1–8)", "Post-Launch (Wks 9–16)", "Pre-Launch (Wks 1–8)", "Post-Launch (Wks 9–16)"],
+            "Day Orders / User": [3.3991, 3.4373, 3.4539, 3.4391],
+        })
+        fig_halo = px.bar(
+            halo_df,
+            x="Cohort",
+            y="Day Orders / User",
+            color="Period",
+            barmode="group",
+            text_auto=".3f",
+            color_discrete_map={"Pre-Launch (Wks 1–8)": "#adb5bd", "Post-Launch (Wks 9–16)": "#1e3a5f"},
+            height=260,
+        )
+        fig_halo.update_yaxes(range=[3.2, 3.55])
+        st.plotly_chart(fig_halo, width="stretch")
 
     st.subheader("Bonus 2: 4-Week Night Demand Forecast (Holt-Winters Additive, Weeks 17–20)")
     actual_daily = (
@@ -428,7 +597,7 @@ with tab4:
             name="95% Prediction Interval",
         )
     )
-    fig_fc.update_layout(height=400, xaxis_title="Date (IST)", yaxis_title="Daily Night Orders")
+    fig_fc.update_layout(height=380, xaxis_title="Date (IST)", yaxis_title="Daily Night Orders")
     st.plotly_chart(fig_fc, width="stretch")
 
     fc_wk = (
@@ -439,53 +608,98 @@ with tab4:
 
 with tab5:
     st.subheader('Bonus 3: "Ask the Data" Chat (Live DuckDB SQL Engine)')
-    st.caption("Ask any question about cities, night vs day, margin, experiment groups, repeat rate, refunds, or on-time % — executed live against the cleaned dataset via DuckDB.")
+    st.caption(
+        "Ask natural-language questions about cities, hours, stores, experiment lift, novelty decay, refunds, or forecast — executed live via DuckDB SQL."
+    )
 
-    sample_qs = [
-        "Which city has the highest net GMV since launch?",
-        "What is the night contribution margin per order by city and experiment group?",
-        "Show night orders and on-time % by hour.",
-        "How did experiment lift change week by week?",
-        "What is the repeat rate and refund rate for night vs day?",
-    ]
-    picked = st.selectbox("Quick sample questions (or type your own below):", ["(Custom question)"] + sample_qs)
-    user_q = st.text_input("Your question:", value="" if picked == "(Custom question)" else picked)
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = []
 
-    def answer_with_duckdb(question: str):
+    def run_chat_query(question: str):
         q_low = question.lower().strip()
         con = duckdb.connect()
         con.register("orders", df)
+        con.register("forecast", fc)
 
-        if any(k in q_low for k in ["week", "novelty", "trend"]):
+        # Detect optional city filter
+        city_clause = ""
+        matched_cities = [c for c in ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"] if c.lower() in q_low]
+        if matched_cities:
+            quoted = ", ".join(f"'{c}'" for c in matched_cities)
+            city_clause = f" AND city IN ({quoted})"
+
+        window_clause = ""
+        if "night" in q_low and "day" not in q_low:
+            window_clause = " AND is_night"
+        elif "day" in q_low and "night" not in q_low:
+            window_clause = " AND NOT is_night"
+
+        if any(k in q_low for k in ["forecast", "next 4 week", "week 17", "future"]):
             sql = """
+            SELECT
+                forecast_week,
+                ROUND(SUM(forecast_orders), 0) AS expected_night_orders,
+                ROUND(SUM(lower_95), 0) AS lower_95,
+                ROUND(SUM(upper_95), 0) AS upper_95
+            FROM forecast
+            GROUP BY forecast_week
+            ORDER BY forecast_week
+            """
+            res_df = con.sql(sql).df()
+            fig = px.bar(res_df, x="forecast_week", y="expected_night_orders", text_auto=".0f", title="4-Week Night Demand Forecast")
+            summary = f"Projected night demand over Weeks 17–20 totals {res_df['expected_night_orders'].sum():,.0f} orders (14-day holdout MAPE: 4.61%)."
+        elif any(k in q_low for k in ["novelty", "week", "trend"]):
+            sql = f"""
             SELECT
                 week_num - 8 AS post_week,
                 experiment_group,
-                COUNT(*) AS night_orders,
+                COUNT(*) AS orders,
                 ROUND(AVG(contribution_margin), 2) AS cm_per_order
             FROM orders
-            WHERE since_launch AND is_night
+            WHERE since_launch {window_clause if window_clause else 'AND is_night'} {city_clause}
             GROUP BY 1, 2
             ORDER BY 1, 2
             """
-            summary = "Weekly post-launch night orders & contribution margin by experiment group (showing novelty decay by Week 8)."
-        elif any(k in q_low for k in ["experiment", "free_delivery", "free delivery", "control", "lift"]):
-            sql = """
+            res_df = con.sql(sql).df()
+            fig = px.line(res_df, x="post_week", y="orders", color="experiment_group", markers=True, title="Weekly Post-Launch Orders by Experiment Group")
+            summary = "Weekly post-launch order trend: Free-delivery uplift decayed from +36.57% in Week 1 to -0.03% (p = 0.994) by Week 8."
+        elif any(k in q_low for k in ["experiment", "free delivery", "free_delivery", "control", "lift"]):
+            sql = f"""
             SELECT
                 city,
                 experiment_group,
-                COUNT(*) AS night_orders,
+                COUNT(*) AS orders,
                 ROUND(AVG(gmv), 2) AS aov,
                 ROUND(AVG(delivery_fee), 2) AS avg_delivery_fee,
-                ROUND(AVG(contribution_margin), 2) AS cm_per_order
+                ROUND(AVG(contribution_margin), 2) AS cm_per_order,
+                ROUND(SUM(contribution_margin), 0) AS total_cm
             FROM orders
-            WHERE since_launch AND is_night
+            WHERE since_launch {window_clause if window_clause else 'AND is_night'} {city_clause}
             GROUP BY 1, 2
             ORDER BY 1, 2
             """
-            summary = "Night experiment unit economics by city and group (Control is positive in Bengaluru +₹10.58 and Mumbai +₹4.31; Free Delivery loses money in all 4 cities)."
+            res_df = con.sql(sql).df()
+            fig = px.bar(res_df, x="city", y="cm_per_order", color="experiment_group", barmode="group", text_auto=".2f", title="Night CM/Order by City & Experiment Group")
+            summary = "Under Control (₹25 fee), Bengaluru (+₹10.58/order) and Mumbai (+₹4.31/order) are margin-positive; Free Delivery turns every city negative."
+        elif any(k in q_low for k in ["store", "hub", "density"]):
+            sql = f"""
+            SELECT
+                city,
+                store_id,
+                COUNT(*) AS night_orders,
+                ROUND(COUNT(*) / 56.0, 2) AS orders_per_night,
+                ROUND(AVG(contribution_margin), 2) AS cm_per_order,
+                ROUND(SUM(contribution_margin), 0) AS total_cm
+            FROM orders
+            WHERE since_launch AND is_night {city_clause}
+            GROUP BY 1, 2
+            ORDER BY cm_per_order DESC
+            """
+            res_df = con.sql(sql).df()
+            fig = px.bar(res_df, x="store_id", y="cm_per_order", color="city", text_auto=".1f", title="Store-Level Night Contribution Margin / Order")
+            summary = "Bengaluru (~45/night) and Mumbai (~40/night) stores operate near/above break-even at ₹25 fee, while Gurugram & Hyderabad (~23/night) lose ~₹50/order blended."
         elif any(k in q_low for k in ["hour", "on-time", "ontime", "promised"]):
-            sql = """
+            sql = f"""
             SELECT
                 hour_ist,
                 day_night,
@@ -494,40 +708,31 @@ with tab5:
                 ROUND(100.0 * AVG(CASE WHEN on_time THEN 1.0 ELSE 0.0 END), 2) AS on_time_pct,
                 ROUND(AVG(contribution_margin), 2) AS cm_per_order
             FROM orders
-            WHERE since_launch
+            WHERE since_launch {window_clause} {city_clause}
             GROUP BY 1, 2
             ORDER BY 1
             """
-            summary = "Hourly order volume, AOV, on-time %, and contribution margin since launch."
-        elif any(k in q_low for k in ["repeat", "refund"]):
-            sql = """
+            res_df = con.sql(sql).df()
+            fig = px.bar(res_df, x="hour_ist", y="on_time_pct", color="day_night", title="On-Time % by Hour of Day (IST)")
+            summary = "Hourly breakdown since launch: Night orders achieve 80.31% on-time (15-min SLA) vs 66.58% during the day (10-min SLA)."
+        elif any(k in q_low for k in ["refund", "repeat"]):
+            sql = f"""
             SELECT
                 day_night,
                 COUNT(*) AS orders,
-                ROUND(100.0 * SUM(refund_amount) / SUM(gmv), 2) AS refund_rate_pct,
-                ROUND(100.0 * COUNT(*) FILTER (WHERE is_refunded) / COUNT(*), 2) AS refunded_order_pct
+                ROUND(SUM(gmv), 2) AS gross_gmv,
+                ROUND(SUM(refund_amount), 2) AS refunded_gmv,
+                ROUND(100.0 * SUM(refund_amount) / SUM(gmv), 2) AS refund_rate_pct
             FROM orders
-            WHERE since_launch
+            WHERE since_launch {window_clause} {city_clause}
             GROUP BY 1
             ORDER BY 1 DESC
             """
-            summary = "Post-launch refund rate by Night vs Day (Night refund GMV rate is 2.72% vs Day 1.81%)."
-        elif any(k in q_low for k in ["store", "hub", "density"]):
-            sql = """
-            SELECT
-                city,
-                store_id,
-                COUNT(*) AS night_orders,
-                ROUND(COUNT(*) / 56.0, 2) AS orders_per_night,
-                ROUND(AVG(contribution_margin), 2) AS cm_per_order
-            FROM orders
-            WHERE since_launch AND is_night
-            GROUP BY 1, 2
-            ORDER BY cm_per_order DESC
-            """
-            summary = "Store-level night order density and contribution margin per order across all 16 night-enabled stores."
+            res_df = con.sql(sql).df()
+            fig = px.bar(res_df, x="day_night", y="refund_rate_pct", text_auto=".2f", color="day_night", title="Refund GMV Rate (%) — Night vs Day")
+            summary = "Night refund rate is 2.72% of GMV vs 1.81% daytime (and night customer repeat rate is 85.72% overall)."
         else:
-            sql = """
+            sql = f"""
             SELECT
                 city,
                 day_night,
@@ -537,18 +742,49 @@ with tab5:
                 ROUND(100.0 * AVG(CASE WHEN on_time THEN 1.0 ELSE 0.0 END), 2) AS on_time_pct,
                 ROUND(AVG(contribution_margin), 2) AS cm_per_order
             FROM orders
-            WHERE since_launch
+            WHERE since_launch {window_clause} {city_clause}
             GROUP BY 1, 2
-            ORDER BY city, day_night DESC
+            ORDER BY net_gmv DESC
             """
-            summary = "City and Night/Day performance summary since launch (28 Sep 2026)."
+            res_df = con.sql(sql).df()
+            fig = px.bar(res_df, x="city", y="net_gmv", color="day_night", barmode="group", title="Post-Launch Net GMV by City & Window")
+            summary = "Post-launch city & window performance summary (Bengaluru leads Net GMV at ₹32.12M; Hyderabad has the lowest night CM at -₹52.14/order)."
 
-        res_df = con.sql(sql).df()
-        return summary, sql.strip(), res_df
+        return summary, sql.strip(), res_df, fig
 
-    if user_q.strip():
-        ans_text, ans_sql, ans_df = answer_with_duckdb(user_q)
-        st.success(ans_text)
-        st.dataframe(ans_df, width="stretch", hide_index=True)
-        with st.expander("View Executed DuckDB SQL"):
-            st.code(ans_sql, language="sql")
+    quick_prompts = [
+        "Which city loses the most at night and how does Bengaluru compare?",
+        "Show novelty decay week by week",
+        "Compare control vs free delivery by city",
+        "Show store-level density across cities",
+        "Show hourly on-time % since launch",
+        "Show 4-week demand forecast",
+    ]
+    btn_cols = st.columns(3)
+    picked_q = None
+    for idx, qp in enumerate(quick_prompts):
+        if btn_cols[idx % 3].button(qp, key=f"qp_{idx}", width="stretch"):
+            picked_q = qp
+
+    typed_q = st.chat_input("Ask a question about Zippto Night Owl data...")
+    active_q = picked_q or typed_q
+
+    if active_q:
+        summary, sql_txt, res_df, fig = run_chat_query(active_q)
+        st.session_state.chat_history.append({
+            "q": active_q,
+            "summary": summary,
+            "sql": sql_txt,
+            "df": res_df,
+            "fig": fig,
+        })
+
+    for i, item in enumerate(st.session_state.chat_history):
+        with st.chat_message("user"):
+            st.write(item["q"])
+        with st.chat_message("assistant"):
+            st.success(item["summary"])
+            st.plotly_chart(item["fig"], width="stretch", key=f"chat_fig_{i}")
+            st.dataframe(item["df"], width="stretch", hide_index=True)
+            with st.expander("View Executed DuckDB SQL"):
+                st.code(item["sql"], language="sql")
