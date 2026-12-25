@@ -33,7 +33,7 @@ SQL_SNIPPETS = {
     9: "SELECT day_night, ROUND(100.0 * SUM(refund_amount)/SUM(gmv), 2) FROM v_orders_clean WHERE since_launch GROUP BY day_night;",
     10: "SELECT COUNT(*) - COUNT(DISTINCT order_id) FROM read_csv_auto('../data/raw/orders.csv', types={'created_at':'VARCHAR'});",
     11: "SELECT SUM(CASE WHEN source_system='legacy_pos' OR created_at LIKE '%Z' THEN 1 ELSE 0 END) FROM read_csv_auto('../data/raw/orders.csv', types={'created_at':'VARCHAR'});",
-    12: "SELECT e.experiment_group, ROUND(AVG(COALESCE(u.n,0)), 4) FROM experiment_assignment e LEFT JOIN (SELECT customer_id, COUNT(*) n FROM v_orders_clean WHERE since_launch AND is_night GROUP BY 1) u USING(customer_id) GROUP BY 1;",
+    12: "SELECT e.experiment_group, ROUND(AVG(COALESCE(u.n,0)), 4) FROM read_csv_auto('../data/raw/experiment_assignment.csv') e LEFT JOIN (SELECT customer_id, COUNT(*) n FROM v_orders_clean WHERE since_launch AND is_night GROUP BY 1) u USING(customer_id) GROUP BY 1;",
 }
 
 
@@ -163,14 +163,14 @@ def generate_cfo_memo(styles, df):
     print(f"Verified cfo_memo.pdf page count: {pages[0]}")
 
 
-def generate_business_report(styles, dq, q12, hb, exp_sum, fc, df, cost_sheet):
+def generate_business_report(styles, dq, q12, hb, city_n, exp_sum, fc, df, cost_sheet):
     doc = SimpleDocTemplate(
         str(OUT / "business_analysis.pdf"),
         pagesize=A4,
         leftMargin=14 * mm,
         rightMargin=14 * mm,
-        topMargin=12 * mm,
-        bottomMargin=12 * mm,
+        topMargin=11 * mm,
+        bottomMargin=11 * mm,
     )
 
     # Page 1: Exact 1-page CFO Memo embedded in report per checklist
@@ -182,7 +182,7 @@ def generate_business_report(styles, dq, q12, hb, exp_sum, fc, df, cost_sheet):
         Paragraph("Prepared by Manas Patel | Dataset: zippto_night_owl_v1.1 (03 Aug – 22 Nov 2026) | Launch: 28 Sep 2026 00:00 IST", styles["subtitle"]),
         Paragraph("M1. Data Quality Audit & Cleaning Pipeline", styles["h1"]),
         Paragraph(
-            "All 340,249 raw rows in orders.csv were audited prior to metric calculation. Naive deduplication or filtering raw rows directly fails due to cross-system duplicates, mixed UTC/IST timestamps around midnight, and refund rows stamped +6 hours after their parent order.",
+            "All 340,249 raw rows in orders.csv were audited prior to metric calculation. Naive deduplication or filtering raw rows fails due to cross-system duplicates, mixed UTC/IST timestamps (converting legacy_pos UTC to IST rescues 8,904 Night-IST orders disguised as Day UTC and removes 6,825 Day-IST orders disguised as Night UTC = 15,729 midnight-window misclassifications), and refund rows stamped +6h after their parent order.",
             styles["body"],
         ),
     ])
@@ -196,12 +196,12 @@ def generate_business_report(styles, dq, q12, hb, exp_sum, fc, df, cost_sheet):
             f"{int(r['rows_after']):,}",
             Paragraph(str(r["fix_applied"]), styles["cell"]),
         ])
-    story.append(styled_table(dq_rows, col_widths=[38*mm, 17*mm, 17*mm, 17*mm, 93*mm], font_size=7.3))
+    story.append(styled_table(dq_rows, col_widths=[38*mm, 17*mm, 17*mm, 17*mm, 93*mm], font_size=7.1))
 
     story.extend([
         Paragraph("M2. Unit Economics Margin Build-Up (Since Launch: 28 Sep – 22 Nov 2026)", styles["h1"]),
         Paragraph(
-            f"Per cost_sheet.json, Net Revenue = {int(cost_sheet['gross_margin_on_goods']*100)}% x (GMV - Discount) + Delivery Fee. Costs deduct Rider Cost (INR 58/order 00–03h; INR 34–42 daytime), Packaging (INR 7/order), and Night Store Cost (INR 2,300/store/night across 16 night-enabled stores x 56 nights = INR 2,060,800). All 896 store-nights had >= 1 delivered order (0 zero-order store-nights).",
+            f"Per cost_sheet.json, Net Revenue = {int(cost_sheet['gross_margin_on_goods']*100)}% x (GMV - Discount) + Delivery Fee. Costs deduct Rider Cost (INR 58/order 00–03h; INR 34–42 daytime), Packaging (INR 7/order), and Night Store Cost (INR 2,300/store/night across 16 night-enabled stores x 56 nights = INR 2,060,800; all 896 store-nights had >= 1 delivered order). <b>Are night orders margin-positive? No overall (-INR 21.52/order vs +INR 97.17 day)</b>; only Bengaluru (+INR 10.58) & Mumbai (+INR 4.31) are positive under the INR 25 fee.",
             styles["body"],
         ),
     ])
@@ -218,10 +218,25 @@ def generate_business_report(styles, dq, q12, hb, exp_sum, fc, df, cost_sheet):
             f"{r['night_store_cost']:.2f}",
             f"{r['cm_per_order']:+.2f}",
         ])
-    story.append(styled_table(hb_rows, col_widths=[44*mm, 18*mm, 18*mm, 18*mm, 16*mm, 14*mm, 24*mm, 24*mm], font_size=7.4))
-    story.append(Spacer(1, 5))
+    story.append(styled_table(hb_rows, col_widths=[44*mm, 18*mm, 18*mm, 18*mm, 16*mm, 14*mm, 24*mm, 24*mm], font_size=7.1))
+    story.append(Spacer(1, 4))
+
+    cn_rows = [["Night City (Blended)", "Orders", "AOV", "Net Rev", "Rider", "Pkg", "Store Cost", "CM / Order"]]
+    for _, r in city_n.iterrows():
+        cn_rows.append([
+            Paragraph(str(r["city"]), styles["cell_bold"]),
+            f"{int(r['orders']):,}",
+            f"{r['aov']:.2f}",
+            f"{r['net_revenue']:.2f}",
+            f"{r['rider_cost']:.2f}",
+            f"{r['packaging_cost']:.2f}",
+            f"{r['night_store_cost']:.2f}",
+            f"{r['cm_per_order']:+.2f}",
+        ])
+    story.append(styled_table(cn_rows, col_widths=[44*mm, 18*mm, 18*mm, 18*mm, 16*mm, 14*mm, 24*mm, 24*mm], font_size=7.1))
+    story.append(Spacer(1, 4))
     if (FIGS / "unit_economics_breakdown.png").exists():
-        story.append(Image(str(FIGS / "unit_economics_breakdown.png"), width=176 * mm, height=66 * mm))
+        story.append(Image(str(FIGS / "unit_economics_breakdown.png"), width=174 * mm, height=56 * mm))
 
     story.append(PageBreak())
     story.append(Paragraph("M3. The 12 Business Questions — Answer Table & Reproducible SQL", styles["h1"]))
@@ -329,7 +344,7 @@ def main():
     dq, q12, hb, city_n, exp_sum, exp_wk, fc, df, cost_sheet = load_tables()
     styles = build_styles()
     generate_cfo_memo(styles, df)
-    generate_business_report(styles, dq, q12, hb, exp_sum, fc, df, cost_sheet)
+    generate_business_report(styles, dq, q12, hb, city_n, exp_sum, fc, df, cost_sheet)
     print("Generated:", OUT / "cfo_memo.pdf", "and", OUT / "business_analysis.pdf")
 
 

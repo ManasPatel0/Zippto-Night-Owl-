@@ -220,7 +220,7 @@ Q_SQL = {
     9: "SELECT day_night, ROUND(100.0 * SUM(refund_amount)/SUM(gmv), 2) AS refund_rate_pct FROM v_orders_clean WHERE since_launch GROUP BY day_night;",
     10: "SELECT COUNT(*) - COUNT(DISTINCT order_id) AS duplicate_rows_removed FROM read_csv_auto('../data/raw/orders.csv', types={'created_at':'VARCHAR'});",
     11: "SELECT SUM(CASE WHEN source_system='legacy_pos' OR created_at LIKE '%Z' THEN 1 ELSE 0 END) AS raw_utc_rows FROM read_csv_auto('../data/raw/orders.csv', types={'created_at':'VARCHAR'});",
-    12: "SELECT e.experiment_group, ROUND(AVG(COALESCE(u.n,0)), 4) AS orders_per_user FROM experiment_assignment e LEFT JOIN (SELECT customer_id, COUNT(*) n FROM v_orders_clean WHERE since_launch AND is_night GROUP BY 1) u USING(customer_id) GROUP BY 1;",
+    12: "SELECT e.experiment_group, ROUND(AVG(COALESCE(u.n,0)), 4) AS orders_per_user FROM read_csv_auto('../data/raw/experiment_assignment.csv') e LEFT JOIN (SELECT customer_id, COUNT(*) n FROM v_orders_clean WHERE since_launch AND is_night GROUP BY 1) u USING(customer_id) GROUP BY 1;",
 }
 
 
